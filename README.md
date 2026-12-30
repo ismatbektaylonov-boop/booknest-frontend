@@ -1,6 +1,6 @@
 # BookNest frontend
 
-BookNest is an international hotel booking platform. Phase 08.1 provides the frontend foundation and a branded starter page.
+BookNest is an international hotel booking platform. The frontend includes the branded starter page and a development-only design system preview.
 
 ## Local setup
 
@@ -44,7 +44,7 @@ The foundation uses the Next.js App Router, React, strict TypeScript, Tailwind C
 
 Add directories as their first modules are needed. The locale list includes English (`en`, default), Uzbek (`uz`), Korean (`ko`), Russian (`ru`), and Japanese (`ja`). This phase uses English for the document language.
 
-Later phases will add Apollo Client and GraphQL Code Generator, next-intl, shadcn/ui and Lucide React, Zustand, Motion, React Hook Form and Zod, and Vitest and Playwright.
+The design system uses shadcn/ui conventions, Radix primitives, and Lucide React. Later phases will add Apollo Client and GraphQL Code Generator, next-intl, Zustand, Motion, React Hook Form and Zod, and Vitest and Playwright.
 
 ## Brand
 
@@ -56,7 +56,25 @@ Later phases will add Apollo Client and GraphQL Code Generator, next-intl, shadc
 | Accent     | `#C3A36B` |
 | Text       | `#202724` |
 
-Playfair Display is used for headings and Inter for body and UI text. Both font families are served locally. Phase 08.2 introduces the approved green and gold logos and the next round of design work after owner approval.
+Playfair Display is used for headings and Inter for body and UI text. Both font families are served locally and include Cyrillic subsets. Language-tagged Korean and Japanese text uses local platform font stacks for Hangul and Japanese glyphs. Apply the appropriate `lang` attribute to language changes. Use `font-display` with `text-display` or `text-h1` through `text-h6`. Use `text-body`, `text-small`, `text-label`, and `text-caption` for UI and supporting text. Use heading elements according to the page outline.
+
+Use the green variant of `BookNestLogo` on light surfaces and the gold variant on dark surfaces. Set `showWordmark={false}` for an icon-only presentation and use `sm`, `md`, or `lg` for contextual sizing. The image keeps its source proportions and gets an accessible name in icon-only mode. The component uses the approved transparent files at `public/logos/booknest-green.png` and `public/logos/booknest-gold.png`. The favicon contains 16px, 32px, and 48px renders of the green logo on its original transparent canvas.
+
+## Design system
+
+Run `npm run dev` and open [the design system preview](http://localhost:7006/design-system). Its development-only route is omitted from production builds and public navigation. Illustrative prices, stay details, and photography live with the preview and are independent of the backend.
+
+`src/styles/globals.css` defines the brand hex values once and maps them to semantic Tailwind v4 tokens. Use `background`, `surface`, `foreground`, `muted-foreground`, `border`, `input`, `ring`, `primary`, and paired foreground tokens. Use `destructive`, `warning`, and `success` with their matching surfaces. Inactive controls use `disabled` and `disabled-foreground`. Use Champagne Gold for trim, selected decorative details, and high-contrast accents on Deep Green.
+
+| Location                | Inventory                                                                                                                                                 |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/components/ui`     | Button, Input, Textarea, Label, Select, Checkbox, Radio Group, Card, Badge, Dialog, Dropdown Menu, Sheet, Separator, Skeleton, Tooltip, Alert, Pagination |
+| `src/components/layout` | Container, Section, SectionHeading, ResponsiveGrid, PageHeader, EmptyState, ErrorState, LoadingState                                                      |
+| `src/features/stays`    | Hotel, Destination and Room Offer cards, PriceDisplay, HotelStars, AmenityIcon and BookingStatusIndicator                                                 |
+
+The shadcn registry configuration is in `components.json`. Keep component styles tied to semantic tokens when adapting additional registry items. Use Container for the 80rem-wide layout with 20px, 32px, and 48px gutters. ResponsiveGrid starts at one column and grows at the Tailwind breakpoints. Section supplies mobile-first vertical rhythm. Keep actions and labels usable at narrow widths and let copy wrap.
+
+Use accessible names for icon-only controls, associated labels for fields, and `aria-describedby` for field error messages. Keep keyboard focus visible and pair status colors with text or icons that have accessible names. Give each modal a title and description, preserve focus return, and respect reduced-motion preferences. Use typed amounts in minor units and supply the backend currency precision and the active locale to PriceDisplay.
 
 ## Development commands
 
