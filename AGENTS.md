@@ -15,3 +15,25 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## BookNest frontend
+
+This project uses the Next.js App Router, React, strict TypeScript, Tailwind CSS through Turbopack, ESLint, Prettier, and npm. Imports starting with `@/` resolve to `src/`.
+
+Keep routes and layouts in `src/app`, startup configuration in `src/config`, locale settings in `src/i18n`, and global styles in `src/styles`. Add `components`, `features`, `graphql`, `hooks`, `lib`, `providers`, and `types` under `src/` as real consumers appear. The [README](README.md#architecture) defines each directory's responsibilities and the planned integrations. Use Server Components by default. Add Client Components at the boundaries that need state, event handlers, or browser APIs.
+
+## Environment and checks
+
+Use Node.js 22.13 or newer in the Node.js 22 line and npm. Run `npm ci` and copy `.env.example` to `.env.local`. The public GraphQL URL defaults in the example to `http://localhost:7005/graphql`. Keep backend secrets and database credentials in the backend environment. Commit only the frontend example environment file.
+
+`npm run dev` and `npm start` use port 7006. Run `npm run build` before starting production. The backend uses port 7005 and allows `http://localhost:7006` for local CORS. Use `GET /health` and `GET /health/ready` to check backend liveness and database readiness.
+
+Run `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm run build`, `npm audit`, and `npm audit --omit=dev` before completing the foundation. Use `npm run format` to format project files.
+
+## Brand
+
+Use Playfair Display for headings and Inter for body and UI text. The approved palette is background `#FAF9F6`, secondary `#EDE8DF`, primary `#183B35`, accent `#C3A36B`, and text `#202724`. Phase 08.2 introduces the approved green and gold logo assets and requires explicit owner approval.
+
+## Git workflow
+
+Work on `develop`. Review staged changes for secrets before committing. Stop after the local commit and get explicit owner approval before pushing to `origin/develop`. Leave `master` untouched and never force-push.

@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
+import { validateGraphQLUrl } from "./src/config/env";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   turbopack: {
     rules: {
       "*.css": {
@@ -12,4 +12,7 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default function config(): NextConfig {
+  validateGraphQLUrl(process.env.NEXT_PUBLIC_GRAPHQL_URL);
+  return nextConfig;
+}
