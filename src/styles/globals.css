@@ -1,17 +1,206 @@
 @import "tailwindcss";
 
-@theme {
-  --color-background: #faf9f6;
-  --color-secondary: #ede8df;
-  --color-primary: #183b35;
-  --color-accent: #c3a36b;
-  --color-foreground: #202724;
-  --font-display: "Playfair Display Variable", Georgia, serif;
-  --font-sans: "Inter Variable", system-ui, sans-serif;
+:root {
+  --background: #faf9f6;
+  --secondary: #ede8df;
+  --primary: #183b35;
+  --accent: #c3a36b;
+  --foreground: #202724;
+  --surface: #fffefa;
+  --muted: #f2eee7;
+  --muted-foreground: #565e56;
+  --border: #d9d3c8;
+  --input: #81796d;
+  --ring: #326559;
+  --primary-foreground: #faf9f6;
+  --primary-hover: #245247;
+  --accent-foreground: #202724;
+  --destructive: #962d31;
+  --destructive-surface: #f9e9e7;
+  --warning: #74480e;
+  --warning-surface: #fbefda;
+  --success: #205a3f;
+  --success-surface: #e8f1e8;
+  --disabled: #e9e4da;
+  --disabled-foreground: #5d6057;
+  --radius: 0.5rem;
+  --booknest-serif-fallback: Georgia, "Times New Roman";
+  --booknest-sans-fallback: system-ui, "Segoe UI";
 }
 
-body {
-  background-color: var(--color-background);
-  color: var(--color-foreground);
-  font-family: var(--font-sans);
+:lang(ko) {
+  --booknest-serif-fallback: "Noto Serif CJK KR", AppleMyungjo, Batang;
+  --booknest-sans-fallback:
+    "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui;
+}
+
+:lang(ja) {
+  --booknest-serif-fallback:
+    "Noto Serif CJK JP", "Hiragino Mincho ProN", "Yu Mincho";
+  --booknest-sans-fallback:
+    "Noto Sans CJK JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo,
+    system-ui;
+}
+
+[data-surface="dark"] {
+  --ring: var(--accent);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-foreground: var(--foreground);
+  --color-text: var(--foreground);
+  --color-surface: var(--surface);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-focus: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--background);
+  --color-destructive-surface: var(--destructive-surface);
+  --color-warning: var(--warning);
+  --color-warning-surface: var(--warning-surface);
+  --color-success: var(--success);
+  --color-success-surface: var(--success-surface);
+  --color-disabled: var(--disabled);
+  --color-disabled-foreground: var(--disabled-foreground);
+  --radius-sm: calc(var(--radius) - 0.25rem);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 0.25rem);
+  --radius-xl: calc(var(--radius) + 0.5rem);
+  --font-display:
+    "Playfair Display Variable", var(--booknest-serif-fallback), serif;
+  --font-sans: "Inter Variable", var(--booknest-sans-fallback), sans-serif;
+  --text-display: clamp(2.75rem, 1.85rem + 3.8vw, 5.5rem);
+  --text-display--line-height: 1.12;
+  --text-h1: clamp(2.25rem, 1.6rem + 2.5vw, 4rem);
+  --text-h1--line-height: 1.18;
+  --text-h2: clamp(1.875rem, 1.5rem + 1.55vw, 3rem);
+  --text-h2--line-height: 1.22;
+  --text-h3: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
+  --text-h3--line-height: 1.28;
+  --text-h4: 1.375rem;
+  --text-h4--line-height: 1.35;
+  --text-h5: 1.125rem;
+  --text-h5--line-height: 1.4;
+  --text-h6: 1rem;
+  --text-h6--line-height: 1.45;
+  --text-body: 1rem;
+  --text-body--line-height: 1.65;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.55;
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.45;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.5;
+}
+
+@layer base {
+  body {
+    @apply bg-background font-sans text-body text-foreground;
+  }
+
+  :lang(ko),
+  :lang(ja) {
+    @apply font-sans;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .booknest-motion {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer components {
+  .booknest-popover[data-state="open"],
+  .booknest-popover[data-state="instant-open"],
+  .booknest-popover[data-state="delayed-open"],
+  .booknest-overlay[data-state="open"],
+  .booknest-dialog[data-state="open"] {
+    animation: booknest-fade 150ms ease-out both;
+  }
+
+  .booknest-popover[data-state="closed"],
+  .booknest-overlay[data-state="closed"],
+  .booknest-dialog[data-state="closed"] {
+    animation: booknest-fade-out 110ms ease-in both;
+  }
+
+  .booknest-sheet[data-side="left"] {
+    --sheet-offset: -100%;
+  }
+
+  .booknest-sheet[data-side="right"] {
+    --sheet-offset: 100%;
+  }
+
+  .booknest-sheet[data-state="open"] {
+    animation: booknest-slide-in 180ms ease-out both;
+  }
+
+  .booknest-sheet[data-state="closed"] {
+    animation: booknest-slide-out 130ms ease-in both;
+  }
+}
+
+@keyframes booknest-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes booknest-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes booknest-slide-in {
+  from {
+    transform: translateX(var(--sheet-offset));
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes booknest-slide-out {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(var(--sheet-offset));
+  }
 }
