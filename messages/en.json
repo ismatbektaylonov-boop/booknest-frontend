@@ -1,0 +1,80 @@
+{
+  "Common": {
+    "brand": "BookNest",
+    "refresh": "Refresh catalog",
+    "retry": "Try again"
+  },
+  "Navigation": {
+    "home": "Home",
+    "destinations": "Destinations",
+    "hotels": "Hotels",
+    "bookings": "Bookings"
+  },
+  "Homepage": {
+    "metadataTitle": "BookNest · International hotel booking",
+    "metadataDescription": "Explore the BookNest catalog of destinations and stay categories.",
+    "tagline": "International hotel booking",
+    "catalogTitle": "Explore the catalog",
+    "categories": "Stay categories"
+  },
+  "Search": {
+    "label": "Search destinations or hotels",
+    "checkIn": "Check-in",
+    "checkOut": "Check-out",
+    "guests": "Guests",
+    "results": "{count, plural, one {# result} other {# results}}"
+  },
+  "Destinations": {
+    "countries": "Countries",
+    "cities": "Cities",
+    "featured": "Featured destinations"
+  },
+  "Hotels": {
+    "title": "Hotels",
+    "featured": "Featured hotels",
+    "amenities": "Amenities"
+  },
+  "Rooms": {
+    "title": "Rooms",
+    "perNight": "per night",
+    "availability": "Room availability"
+  },
+  "Authentication": {
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "email": "Email address"
+  },
+  "BookingStatuses": {
+    "held": "On hold",
+    "confirmed": "Confirmed",
+    "cancelled": "Cancelled",
+    "expired": "Expired",
+    "completed": "Completed"
+  },
+  "Loading": {
+    "catalog": "Loading the catalog…",
+    "hotels": "Loading hotels…"
+  },
+  "Empty": {
+    "catalogTitle": "Nothing to show yet",
+    "countries": "No countries are available in the catalog yet.",
+    "categories": "No stay categories are available yet.",
+    "hotels": "No published hotels match this selection."
+  },
+  "Errors": {
+    "catalogTitle": "Could not load this list",
+    "network": "Check your connection and try again.",
+    "unavailable": "The service is temporarily unavailable. Please try again shortly.",
+    "validation": "Some information is invalid. Check your entries and try again.",
+    "unauthorized": "Sign in to continue.",
+    "forbidden": "You do not have access to this information.",
+    "notFound": "We could not find what you requested.",
+    "conflict": "The information has changed. Refresh and try again.",
+    "rateLimited": "There have been too many requests. Please try again in a moment.",
+    "application": "Something went wrong. Please try again."
+  },
+  "LanguageSelector": {
+    "languages": "Languages",
+    "changeLanguage": "Change language · {language}"
+  }
+}

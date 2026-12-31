@@ -1,0 +1,80 @@
+{
+  "Common": {
+    "brand": "BookNest",
+    "refresh": "Katalogni yangilash",
+    "retry": "Qayta urinib ko‘ring"
+  },
+  "Navigation": {
+    "home": "Bosh sahifa",
+    "destinations": "Sayohat manzillari",
+    "hotels": "Mehmonxonalar",
+    "bookings": "Bandlovlar"
+  },
+  "Homepage": {
+    "metadataTitle": "BookNest · Xalqaro mehmonxona bandlovi",
+    "metadataDescription": "BookNest katalogidagi sayohat manzillari va turar joy toifalarini ko‘ring.",
+    "tagline": "Xalqaro mehmonxona bandlovi",
+    "catalogTitle": "Katalog bilan tanishing",
+    "categories": "Turar joy toifalari"
+  },
+  "Search": {
+    "label": "Manzil yoki mehmonxona qidiring",
+    "checkIn": "Kirish sanasi",
+    "checkOut": "Chiqish sanasi",
+    "guests": "Mehmonlar",
+    "results": "{count} ta natija"
+  },
+  "Destinations": {
+    "countries": "Mamlakatlar",
+    "cities": "Shaharlar",
+    "featured": "Tavsiya etilgan manzillar"
+  },
+  "Hotels": {
+    "title": "Mehmonxonalar",
+    "featured": "Tavsiya etilgan mehmonxonalar",
+    "amenities": "Qulayliklar"
+  },
+  "Rooms": {
+    "title": "Xonalar",
+    "perNight": "bir kecha uchun",
+    "availability": "Bo‘sh xonalar"
+  },
+  "Authentication": {
+    "signIn": "Kirish",
+    "signOut": "Chiqish",
+    "email": "Elektron pochta manzili"
+  },
+  "BookingStatuses": {
+    "held": "Vaqtincha band qilingan",
+    "confirmed": "Tasdiqlangan",
+    "cancelled": "Bekor qilingan",
+    "expired": "Muddati tugagan",
+    "completed": "Yakunlangan"
+  },
+  "Loading": {
+    "catalog": "Katalog yuklanmoqda…",
+    "hotels": "Mehmonxonalar yuklanmoqda…"
+  },
+  "Empty": {
+    "catalogTitle": "Hozircha ma’lumot yo‘q",
+    "countries": "Katalogda hozircha mamlakatlar yo‘q.",
+    "categories": "Hozircha turar joy toifalari yo‘q.",
+    "hotels": "Bu tanlovga mos e’lon qilingan mehmonxonalar yo‘q."
+  },
+  "Errors": {
+    "catalogTitle": "Ro‘yxatni yuklab bo‘lmadi",
+    "network": "Internet aloqangizni tekshirib, qayta urinib ko‘ring.",
+    "unavailable": "Xizmat vaqtincha ishlamayapti. Birozdan keyin qayta urinib ko‘ring.",
+    "validation": "Ayrim ma’lumotlar noto‘g‘ri. Kiritilgan ma’lumotlarni tekshirib, qayta urinib ko‘ring.",
+    "unauthorized": "Davom etish uchun tizimga kiring.",
+    "forbidden": "Bu ma’lumotni ko‘rish uchun ruxsatingiz yo‘q.",
+    "notFound": "So‘ralgan ma’lumot topilmadi.",
+    "conflict": "Ma’lumot o‘zgargan. Yangilab, qayta urinib ko‘ring.",
+    "rateLimited": "So‘rovlar soni juda ko‘p. Biroz kutib, qayta urinib ko‘ring.",
+    "application": "Xatolik yuz berdi. Qayta urinib ko‘ring."
+  },
+  "LanguageSelector": {
+    "languages": "Tillar",
+    "changeLanguage": "Tilni o‘zgartirish · {language}"
+  }
+}

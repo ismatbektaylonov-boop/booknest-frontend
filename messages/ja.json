@@ -1,0 +1,80 @@
+{
+  "Common": {
+    "brand": "BookNest",
+    "refresh": "カタログを更新",
+    "retry": "再試行"
+  },
+  "Navigation": {
+    "home": "ホーム",
+    "destinations": "旅先",
+    "hotels": "ホテル",
+    "bookings": "予約"
+  },
+  "Homepage": {
+    "metadataTitle": "BookNest · 世界のホテル予約",
+    "metadataDescription": "BookNestのカタログで旅先や宿泊施設の種類をご覧ください。",
+    "tagline": "世界のホテル予約",
+    "catalogTitle": "カタログを見る",
+    "categories": "宿泊施設の種類"
+  },
+  "Search": {
+    "label": "旅先やホテルを検索",
+    "checkIn": "チェックイン",
+    "checkOut": "チェックアウト",
+    "guests": "宿泊人数",
+    "results": "{count}件の結果"
+  },
+  "Destinations": {
+    "countries": "国",
+    "cities": "都市",
+    "featured": "おすすめの旅先"
+  },
+  "Hotels": {
+    "title": "ホテル",
+    "featured": "おすすめのホテル",
+    "amenities": "設備・サービス"
+  },
+  "Rooms": {
+    "title": "客室",
+    "perNight": "1泊あたり",
+    "availability": "客室の空き状況"
+  },
+  "Authentication": {
+    "signIn": "ログイン",
+    "signOut": "ログアウト",
+    "email": "メールアドレス"
+  },
+  "BookingStatuses": {
+    "held": "仮押さえ",
+    "confirmed": "予約確定",
+    "cancelled": "キャンセル済み",
+    "expired": "期限切れ",
+    "completed": "利用完了"
+  },
+  "Loading": {
+    "catalog": "カタログを読み込み中…",
+    "hotels": "ホテルを読み込み中…"
+  },
+  "Empty": {
+    "catalogTitle": "表示できる項目がありません",
+    "countries": "カタログに掲載されている国はまだありません。",
+    "categories": "宿泊施設の種類はまだ登録されていません。",
+    "hotels": "条件に合う掲載ホテルはありません。"
+  },
+  "Errors": {
+    "catalogTitle": "一覧を読み込めませんでした",
+    "network": "インターネット接続を確認して、もう一度お試しください。",
+    "unavailable": "サービスを一時的にご利用いただけません。しばらくしてから再度お試しください。",
+    "validation": "入力内容に問題があります。確認してからもう一度お試しください。",
+    "unauthorized": "続行するにはログインしてください。",
+    "forbidden": "この情報へのアクセス権がありません。",
+    "notFound": "お探しの情報が見つかりませんでした。",
+    "conflict": "情報が更新されています。再読み込みしてからお試しください。",
+    "rateLimited": "リクエストが多すぎます。少し待ってから再度お試しください。",
+    "application": "問題が発生しました。もう一度お試しください。"
+  },
+  "LanguageSelector": {
+    "languages": "言語",
+    "changeLanguage": "言語を変更 · {language}"
+  }
+}
