@@ -13,7 +13,7 @@ import {
 import { localeNames, supportedLocales } from "@/i18n/locales";
 import { Link, usePathname } from "@/i18n/navigation";
 
-export function LanguageSelector() {
+export function LanguageSelector({ overlay = false }: { overlay?: boolean }) {
   const locale = useLocale();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -29,7 +29,12 @@ export function LanguageSelector() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
-          variant="outline"
+          variant="ghost"
+          className={
+            overlay
+              ? "min-w-10 px-2 text-primary-foreground hover:bg-foreground/15"
+              : "min-w-10 px-2"
+          }
           aria-label={t("changeLanguage", { language: localeNames[locale] })}
         >
           <Globe aria-hidden="true" />

@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  --site-header-height: 4.5rem;
   --background: #faf9f6;
   --secondary: #ede8df;
   --primary: #183b35;
