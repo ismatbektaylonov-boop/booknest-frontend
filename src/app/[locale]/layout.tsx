@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { DocumentShell } from "@/app/document-shell";
+import { SiteFooter } from "@/components/site/site-footer";
+import { SiteHeader } from "@/components/site/site-header";
 import { isLocale } from "@/i18n/locales";
 
 export async function generateMetadata({
@@ -25,7 +27,11 @@ export default async function LocaleLayout({
 
   return (
     <DocumentShell locale={locale}>
-      <NextIntlClientProvider>{children}</NextIntlClientProvider>
+      <NextIntlClientProvider>
+        <SiteHeader />
+        {children}
+        <SiteFooter />
+      </NextIntlClientProvider>
     </DocumentShell>
   );
 }

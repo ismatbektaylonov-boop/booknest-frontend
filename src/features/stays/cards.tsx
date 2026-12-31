@@ -19,6 +19,7 @@ type CardImage = {
   src: StaticImageData | string;
   alt: string;
   position?: "center" | "top" | "bottom";
+  remote?: boolean;
 };
 
 const imagePositions = {
@@ -27,13 +28,15 @@ const imagePositions = {
   bottom: "object-bottom",
 };
 
-function StayImage({ src, alt, position = "center" }: CardImage) {
+function StayImage({ src, alt, position = "center", remote }: CardImage) {
   return (
     <div className="relative aspect-[16/10] overflow-hidden bg-secondary">
       <Image
         src={src}
         alt={alt}
         fill
+        unoptimized={remote}
+        referrerPolicy={remote ? "no-referrer" : undefined}
         sizes="(min-width: 1024px) 365px, (min-width: 640px) 45vw, 90vw"
         className={`object-cover ${imagePositions[position]}`}
       />
@@ -43,8 +46,8 @@ function StayImage({ src, alt, position = "center" }: CardImage) {
 
 type HotelCardProps = {
   name: string;
-  location: string;
-  image: CardImage;
+  location?: string;
+  image?: CardImage;
   href?: string;
   rating?: { stars: HotelStarRating; label: string };
   price?: Money & { locale: string; unitLabel?: string };
@@ -61,7 +64,7 @@ export function HotelCard({
   return (
     <article className="min-w-0">
       <Card className="h-full overflow-hidden">
-        <StayImage {...image} />
+        {image && <StayImage {...image} />}
         <CardHeader>
           <h3 className="break-words font-display text-h4 text-primary">
             {href ? (
@@ -72,9 +75,12 @@ export function HotelCard({
               name
             )}
           </h3>
-          <p className="flex items-center gap-1.5 text-small text-muted-foreground">
-            <MapPin aria-hidden="true" className="size-4 shrink-0" /> {location}
-          </p>
+          {location && (
+            <p className="flex items-center gap-1.5 text-small text-muted-foreground">
+              <MapPin aria-hidden="true" className="size-4 shrink-0" />{" "}
+              {location}
+            </p>
+          )}
         </CardHeader>
         <CardContent className="flex flex-wrap items-center justify-between gap-3">
           {rating && <HotelStars {...rating} />}
