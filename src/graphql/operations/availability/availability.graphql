@@ -1,0 +1,47 @@
+fragment RoomOffer on AvailableRoomOffer {
+  roomType {
+    _id
+    roomTypeName
+    roomTypeSlug
+    roomDescription
+    roomMaxAdults
+    roomMaxChildren
+    roomMaxGuests
+  }
+  roomAmenities {
+    _id
+    amenityName
+    amenitySlug
+    amenityIcon
+  }
+  currency
+  currencyMinorUnits
+  nightlyPrice
+  estimatedTotalPrice
+  nights
+  rooms
+}
+
+query GetAvailableRoomTypes($input: AvailableRoomTypesInput!) {
+  getAvailableRoomTypes(input: $input) {
+    items {
+      ...RoomOffer
+    }
+    page
+    pageSize
+    total
+  }
+}
+
+query CheckRoomAvailability($input: CheckRoomAvailabilityInput!) {
+  checkRoomAvailability(input: $input) {
+    available
+    checkIn
+    checkOut
+    currency
+    estimatedTotalPrice
+    nightlyPrice
+    nights
+    rooms
+  }
+}

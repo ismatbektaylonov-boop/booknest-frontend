@@ -1,0 +1,1226 @@
+input AdminAmenityListInput {
+  page: Int! = 1
+  pageSize: Int! = 20
+  search: String
+  sort: CatalogSort
+  status: CatalogStatus
+}
+
+input AdminCategoryListInput {
+  page: Int! = 1
+  pageSize: Int! = 20
+  search: String
+  sort: CatalogSort
+  status: CatalogStatus
+}
+
+input AdminCityListInput {
+  countryId: ID
+  featured: Boolean
+  page: Int! = 1
+  pageSize: Int! = 20
+  search: String
+  sort: CatalogSort
+  status: CatalogStatus
+}
+
+input AdminCountryListInput {
+  featured: Boolean
+  page: Int! = 1
+  pageSize: Int! = 20
+  search: String
+  sort: CatalogSort
+  status: CatalogStatus
+}
+
+input AdminUpdateMemberInput {
+  memberCountry: String
+  memberFullName: String
+  memberImage: String
+  memberNick: String
+  memberPhone: String
+  memberRole: MemberRole
+  memberStatus: MemberStatus
+}
+
+type Amenity {
+  _id: ID!
+  amenityDescription: String
+  amenityIcon: String
+  amenityName: String!
+  amenityOrder: Int!
+  amenitySlug: String!
+  amenityStatus: CatalogStatus!
+  createdAt: DateTime!
+  translations: CatalogTranslations
+  updatedAt: DateTime!
+}
+
+input AmenityListInput {
+  page: Int! = 1
+  pageSize: Int! = 20
+  search: String
+  sort: CatalogSort
+}
+
+type AmenityPage {
+  items: [Amenity!]!
+  page: Int!
+  pageSize: Int!
+  total: Int!
+}
+
+type AuthTokens {
+  accessToken: String!
+  refreshToken: String!
+}
+
+type AvailableRoomAmenity {
+  _id: ID!
+  amenityDescription: String
+  amenityIcon: String
+  amenityName: String!
+  amenitySlug: String!
+}
+
+type AvailableRoomOffer {
+  currency: String!
+  currencyMinorUnits: Int!
+  estimatedTotalPrice: MinorUnitAmount
+  nightlyPrice: MinorUnitAmount!
+  nights: Int
+  roomAmenities: [AvailableRoomAmenity!]!
+  roomType: RoomType!
+  rooms: Int!
+}
+
+type AvailableRoomTypePage {
+  items: [AvailableRoomOffer!]!
+  page: Int!
+  pageSize: Int!
+  total: Int!
+}
+
+input AvailableRoomTypesInput {
+  adults: Int!
+  checkIn: String!
+  checkOut: String!
+  children: Int! = 0
+  currency: String
+  hotelSlug: String!
+  maxPrice: MinorUnitAmount
+  minPrice: MinorUnitAmount
+  page: Int! = 1
+  pageSize: Int! = 20
+  roomAmenityIds: [ID!]
+  rooms: Int! = 1
+}
+
+enum BedType {
+  BUNK_BED
+  DOUBLE
+  KING
+  QUEEN
+  SINGLE
+  SOFA_BED
+  TWIN
+}
+
+type Booking {
+  _id: ID!
+  adults: Int!
+  bookingReference: String!
+  bookingStatus: BookingStatus!
+  cancellationReason: String
+  cancelledAt: DateTime
+  checkIn: String!
+  checkOut: String!
+  children: Int!
+  completedAt: DateTime
+  confirmedAt: DateTime
+  createdAt: DateTime!
+  expiredAt: DateTime
+  guestInformation: BookingGuest!
+  holdExpiresAt: DateTime!
+  hotelId: ID!
+  hotelName: String!
+  hotelTimezone: String!
+  memberId: ID!
+  paymentStatus: BookingPaymentStatus!
+  priceSnapshot: BookingPrice!
+  roomTypeId: ID!
+  roomTypeName: String!
+  updatedAt: DateTime!
+}
+
+type BookingGuest {
+  email: String!
+  firstName: String!
+  lastName: String!
+  phone: String!
+  specialRequests: String
+}
+
+input BookingGuestInput {
+  email: String!
+  firstName: String!
+  lastName: String!
+  phone: String!
+  specialRequests: String
+}
+
+input BookingListInput {
+  page: Int! = 1
+  pageSize: Int! = 20
+  period: BookingPeriod
+  sort: BookingSort! = NEWEST
+  status: BookingStatus
+}
+
+input BookingLookupInput {
+  bookingReference: String
+  id: ID
+}
+
+type BookingPage {
+  items: [Booking!]!
+  page: Int!
+  pageSize: Int!
+  total: Int!
+}
+
+enum BookingPaymentStatus {
+  UNPAID
+}
+
+enum BookingPeriod {
+  PAST
+  UPCOMING
+}
+
+type BookingPrice {
+  capturedAt: DateTime!
+  currency: String!
+  currencyMinorUnits: Int!
+  nightlyPrice: MinorUnitAmount!
+  numberOfNights: Int!
+  numberOfRooms: Int!
+  totalPrice: MinorUnitAmount!
+}
+
+enum BookingSort {
+  CHECK_IN_ASC
+  CHECK_IN_DESC
+  NEWEST
+  OLDEST
+}
+
+enum BookingStatus {
+  CANCELLED
+  COMPLETED
+  CONFIRMED
+  EXPIRED
+  HELD
+}
+
+input CancelBookingInput {
+  bookingReference: String
+  id: ID
+  reason: String
+}
+
+enum CatalogSort {
+  NAME_ASC
+  NAME_DESC
+  NEWEST
+}
+
+enum CatalogStatus {
+  ACTIVE
+  ARCHIVED
+  INACTIVE
+}
+
+type CatalogSuggestion {
+  _id: ID!
+  countrySlug: String
+  name: String!
+  slug: String!
+}
+
+type CatalogTranslation {
+  description: String
+  name: String
+}
+
+input CatalogTranslationInput {
+  description: String
+  name: String
+}
+
+type CatalogTranslations {
+  en: CatalogTranslation
+  ja: CatalogTranslation
+  ko: CatalogTranslation
+  ru: CatalogTranslation
+  uz: CatalogTranslation
+}
+
+input CatalogTranslationsInput {
+  en: CatalogTranslationInput
+  ja: CatalogTranslationInput
+  ko: CatalogTranslationInput
+  ru: CatalogTranslationInput
+  uz: CatalogTranslationInput
+}
+
+type Category {
+  _id: ID!
+  categoryDescription: String
+  categoryImage: String
+  categoryName: String!
+  categoryOrder: Int!
+  categorySlug: String!
+  categoryStatus: CatalogStatus!
+  createdAt: DateTime!
+  translations: CatalogTranslations
+  updatedAt: DateTime!
+}
+
+input CategoryListInput {
+  page: Int! = 1
+  pageSize: Int! = 20
+  search: String
+  sort: CatalogSort
+}
+
+type CategoryPage {
+  items: [Category!]!
+  page: Int!
+  pageSize: Int!
+  total: Int!
+}
+
+input ChangePasswordInput {
+  currentPassword: String!
+  newPassword: String!
+}
+
+input CheckRoomAvailabilityInput {
+  adults: Int!
+  checkIn: String!
+  checkOut: String!
+  children: Int! = 0
+  currency: String
+  hotelSlug: String!
+  maxPrice: MinorUnitAmount
+  minPrice: MinorUnitAmount
+  roomAmenityIds: [ID!]
+  roomTypeSlug: String!
+  rooms: Int! = 1
+}
+
+type City {
+  _id: ID!
+  cityDescription: String
+  cityFeatured: Boolean!
+  cityImage: String
+  cityLatitude: Float!
+  cityLongitude: Float!
+  cityName: String!
+  citySlug: String!
+  cityStatus: CatalogStatus!
+  cityTimezone: String!
+  countryId: ID!
+  createdAt: DateTime!
+  translations: CatalogTranslations
+  updatedAt: DateTime!
+}
+
+input CityListInput {
+  countryId: ID
+  featured: Boolean
+  page: Int! = 1
+  pageSize: Int! = 20
+  search: String
+  sort: CatalogSort
+}
+
+type CityPage {
+  items: [City!]!
+  page: Int!
+  pageSize: Int!
+  total: Int!
+}
+
+type Country {
+  _id: ID!
+  countryCode: String!
+  countryCurrency: String!
+  countryDescription: String
+  countryFeatured: Boolean!
+  countryImage: String
+  countryName: String!
+  countrySlug: String!
+  countryStatus: CatalogStatus!
+  createdAt: DateTime!
+  translations: CatalogTranslations
+  updatedAt: DateTime!
+}
+
+input CountryListInput {
+  featured: Boolean
+  page: Int! = 1
+  pageSize: Int! = 20
+  search: String
+  sort: CatalogSort
+}
+
+type CountryPage {
+  items: [Country!]!
+  page: Int!
+  pageSize: Int!
+  total: Int!
+}
+
+input CreateAmenityInput {
+  amenityDescription: String
+  amenityIcon: String
+  amenityName: String!
+  amenityOrder: Int
+  amenityStatus: CatalogStatus
+  translations: CatalogTranslationsInput
+}
+
+input CreateBookingHoldInput {
+  adults: Int!
+  checkIn: String!
+  checkOut: String!
+  children: Int! = 0
+  expectedCurrency: String
+  expectedNightlyPrice: MinorUnitAmount
+  guestInformation: BookingGuestInput!
+  hotelId: ID!
+  idempotencyKey: String!
+  roomTypeId: ID!
+  rooms: Int! = 1
+}
+
+input CreateCategoryInput {
+  categoryDescription: String
+  categoryImage: String
+  categoryName: String!
+  categoryOrder: Int
+  categoryStatus: CatalogStatus
+  translations: CatalogTranslationsInput
+}
+
+input CreateCityInput {
+  cityDescription: String
+  cityFeatured: Boolean
+  cityImage: String
+  cityLatitude: Float!
+  cityLongitude: Float!
+  cityName: String!
+  cityStatus: CatalogStatus
+  cityTimezone: String!
+  countryId: ID!
+  translations: CatalogTranslationsInput
+}
+
+input CreateCountryInput {
+  countryCode: String!
+  countryCurrency: String!
+  countryDescription: String
+  countryFeatured: Boolean
+  countryImage: String
+  countryName: String!
+  countryStatus: CatalogStatus
+  translations: CatalogTranslationsInput
+}
+
+input CreateHotelInput {
+  categoryId: ID!
+  cityId: ID!
+  countryId: ID!
+  hotelAddress: String
+  hotelAmenities: [ID!]
+  hotelCheckIn: String
+  hotelCheckOut: String
+  hotelDescription: String
+  hotelEmail: String
+  hotelFeatured: Boolean
+  hotelImages: [HotelImageInput!]
+  hotelLocation: HotelLocationInput
+  hotelName: String!
+  hotelPhone: String
+  hotelPolicies: HotelPoliciesInput
+  hotelStars: Int!
+  hotelWebsite: String
+  translations: HotelTranslationsInput
+}
+
+input CreateRoomInput {
+  hotelId: ID!
+  roomFloor: String
+  roomNumber: String!
+  roomTypeId: ID!
+}
+
+input CreateRoomTypeInput {
+  hotelId: ID!
+  roomAmenities: [ID!]
+  roomBasePrice: MinorUnitAmount!
+  roomBeds: [RoomBedInput!]!
+  roomCurrency: String
+  roomDescription: String
+  roomImages: [HotelImageInput!]
+  roomMaxAdults: Int!
+  roomMaxChildren: Int!
+  roomMaxGuests: Int!
+  roomSize: Float!
+  roomTypeName: String!
+  translations: CatalogTranslationsInput
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type Hotel {
+  _id: ID!
+  categoryId: ID!
+  cityId: ID!
+  countryId: ID!
+  createdAt: DateTime!
+  hotelAddress: String
+  hotelAmenities: [ID!]!
+  hotelCheckIn: String
+  hotelCheckOut: String
+  hotelDescription: String
+  hotelEmail: String
+  hotelFeatured: Boolean!
+  hotelImages: [HotelImage!]!
+  hotelLocation: HotelLocation
+  hotelName: String!
+  hotelPhone: String
+  hotelPolicies: HotelPolicies
+  hotelSlug: String!
+  hotelStars: Int!
+  hotelStatus: HotelStatus!
+  hotelTimezone: String
+  hotelWebsite: String
+  updatedAt: DateTime!
+}
+
+type HotelImage {
+  alt: String!
+  isCover: Boolean!
+  sortOrder: Int!
+  url: String!
+}
+
+input HotelImageInput {
+  alt: String!
+  isCover: Boolean!
+  sortOrder: Int!
+  url: String!
+}
+
+input HotelListInput {
+  amenityIds: [ID!]
+  categoryId: ID
+  cityId: ID
+  countryId: ID
+  featured: Boolean
+  page: Int! = 1
+  pageSize: Int! = 20
+  search: String
+  sort: HotelSort
+  stars: Int
+}
+
+type HotelLocation {
+  coordinates: [Float!]!
+  type: String!
+}
+
+input HotelLocationInput {
+  coordinates: [Float!]!
+  type: String!
+}
+
+input HotelManagerTranslationInput {
+  additionalInformation: String
+  cancellationPolicy: String
+  childPolicy: String
+  description: String
+  petPolicy: String
+  smokingPolicy: String
+}
+
+input HotelManagerTranslationsInput {
+  en: HotelManagerTranslationInput
+  ja: HotelManagerTranslationInput
+  ko: HotelManagerTranslationInput
+  ru: HotelManagerTranslationInput
+  uz: HotelManagerTranslationInput
+}
+
+type HotelPage {
+  items: [Hotel!]!
+  page: Int!
+  pageSize: Int!
+  total: Int!
+}
+
+type HotelPolicies {
+  additionalInformation: String
+  cancellationPolicy: String
+  childPolicy: String
+  petPolicy: String
+  smokingPolicy: String
+}
+
+input HotelPoliciesInput {
+  additionalInformation: String
+  cancellationPolicy: String
+  childPolicy: String
+  petPolicy: String
+  smokingPolicy: String
+}
+
+type HotelSearchPage {
+  dateAware: Boolean!
+  items: [SearchHotelResult!]!
+  page: Int!
+  pageSize: Int!
+  total: Int!
+}
+
+enum HotelSort {
+  NAME_ASC
+  NAME_DESC
+  NEWEST
+  STARS_ASC
+  STARS_DESC
+}
+
+enum HotelStatus {
+  ACTIVE
+  ARCHIVED
+  DRAFT
+  INACTIVE
+}
+
+type HotelTranslation {
+  additionalInformation: String
+  cancellationPolicy: String
+  childPolicy: String
+  description: String
+  name: String
+  petPolicy: String
+  smokingPolicy: String
+}
+
+input HotelTranslationInput {
+  additionalInformation: String
+  cancellationPolicy: String
+  childPolicy: String
+  description: String
+  name: String
+  petPolicy: String
+  smokingPolicy: String
+}
+
+type HotelTranslations {
+  en: HotelTranslation
+  ja: HotelTranslation
+  ko: HotelTranslation
+  ru: HotelTranslation
+  uz: HotelTranslation
+}
+
+input HotelTranslationsInput {
+  en: HotelTranslationInput
+  ja: HotelTranslationInput
+  ko: HotelTranslationInput
+  ru: HotelTranslationInput
+  uz: HotelTranslationInput
+}
+
+enum Locale {
+  en
+  ja
+  ko
+  ru
+  uz
+}
+
+input LoginInput {
+  memberEmail: String!
+  memberPassword: String!
+}
+
+input ManagedBookingListInput {
+  bookingReference: String
+  checkIn: String
+  checkOut: String
+  createdDate: String
+  currency: String
+  hotelId: ID
+  memberId: ID
+  page: Int! = 1
+  pageSize: Int! = 20
+  period: BookingPeriod
+  sort: BookingSort! = NEWEST
+  status: BookingStatus
+}
+
+type ManagedHotel {
+  _id: ID!
+  categoryId: ID!
+  cityId: ID!
+  countryId: ID!
+  createdAt: DateTime!
+  hotelAddress: String
+  hotelAmenities: [ID!]!
+  hotelCheckIn: String
+  hotelCheckOut: String
+  hotelDescription: String
+  hotelEmail: String
+  hotelFeatured: Boolean!
+  hotelImages: [HotelImage!]!
+  hotelLocation: HotelLocation
+  hotelName: String!
+  hotelPhone: String
+  hotelPolicies: HotelPolicies
+  hotelSlug: String!
+  hotelStars: Int!
+  hotelStatus: HotelStatus!
+  hotelTimezone: String
+  hotelWebsite: String
+  managerId: ID
+  translations: HotelTranslations
+  updatedAt: DateTime!
+}
+
+input ManagedHotelListInput {
+  amenityIds: [ID!]
+  categoryId: ID
+  cityId: ID
+  countryId: ID
+  featured: Boolean
+  page: Int! = 1
+  pageSize: Int! = 20
+  search: String
+  sort: HotelSort
+  stars: Int
+  status: HotelStatus
+}
+
+type ManagedHotelPage {
+  items: [ManagedHotel!]!
+  page: Int!
+  pageSize: Int!
+  total: Int!
+}
+
+input ManagedRoomListInput {
+  hotelId: ID
+  page: Int! = 1
+  pageSize: Int! = 20
+  roomTypeId: ID
+  search: String
+  sort: CatalogSort
+  status: RoomStatus
+}
+
+type ManagedRoomType {
+  _id: ID!
+  createdAt: DateTime!
+  hotelId: ID!
+  inventory: RoomInventoryCounts!
+  roomAmenities: [ID!]!
+  roomBasePrice: MinorUnitAmount!
+  roomBeds: [RoomBed!]!
+  roomCurrency: String!
+  roomCurrencyMinorUnits: Int!
+  roomDescription: String
+  roomImages: [HotelImage!]!
+  roomMaxAdults: Int!
+  roomMaxChildren: Int!
+  roomMaxGuests: Int!
+  roomSize: Float!
+  roomStatus: RoomTypeStatus!
+  roomTypeName: String!
+  roomTypeSlug: String!
+  translations: CatalogTranslations
+  updatedAt: DateTime!
+}
+
+input ManagedRoomTypeListInput {
+  adults: Int
+  amenityIds: [ID!]
+  children: Int
+  currency: String
+  guests: Int
+  hotelId: ID
+  page: Int! = 1
+  pageSize: Int! = 20
+  search: String
+  sort: RoomTypeSort
+  status: RoomTypeStatus
+}
+
+type ManagedRoomTypePage {
+  items: [ManagedRoomType!]!
+  page: Int!
+  pageSize: Int!
+  total: Int!
+}
+
+type Member {
+  _id: ID!
+  createdAt: DateTime!
+  lastLoginAt: DateTime
+  memberBookings: Int!
+  memberCountry: String
+  memberEmail: String!
+  memberFavorites: Int!
+  memberFullName: String
+  memberImage: String
+  memberNick: String!
+  memberPhone: String
+  memberPreferredLanguage: Locale!
+  memberReviews: Int!
+  memberRole: MemberRole!
+  memberStatus: MemberStatus!
+  updatedAt: DateTime!
+}
+
+input MemberListInput {
+  page: Int! = 1
+  pageSize: Int! = 20
+  role: MemberRole
+  search: String
+  sort: MemberSort! = NEWEST
+  status: MemberStatus
+}
+
+type MemberPage {
+  items: [Member!]!
+  page: Int!
+  pageSize: Int!
+  total: Int!
+}
+
+enum MemberRole {
+  ADMIN
+  MANAGER
+  USER
+}
+
+type MemberSession {
+  _id: ID!
+  createdAt: DateTime!
+  expiresAt: DateTime!
+  lastUsedAt: DateTime!
+  userAgent: String!
+}
+
+enum MemberSort {
+  EMAIL
+  NEWEST
+  OLDEST
+}
+
+enum MemberStatus {
+  ACTIVE
+  BLOCKED
+  DELETED
+}
+
+"""A positive safe integer denominated in the currency’s minor units."""
+scalar MinorUnitAmount
+
+type Mutation {
+  archiveAmenity(id: ID!): Amenity!
+  archiveCategory(id: ID!): Category!
+  archiveCity(id: ID!): City!
+  archiveCountry(id: ID!): Country!
+  archiveHotel(id: ID!): ManagedHotel!
+  archiveRoomType(id: ID!): ManagedRoomType!
+  assignHotelManager(id: ID!, managerId: ID!): ManagedHotel!
+  cancelBooking(input: CancelBookingInput!): Booking!
+  cancelBookingByAdmin(input: CancelBookingInput!): Booking!
+  changePassword(input: ChangePasswordInput!): Boolean!
+  completeBookingByAdmin(input: BookingLookupInput!): Booking!
+  completeMyHotelBooking(input: BookingLookupInput!): Booking!
+  confirmBooking(input: BookingLookupInput!): Booking!
+  createAmenity(input: CreateAmenityInput!): Amenity!
+  createBookingHold(input: CreateBookingHoldInput!): Booking!
+  createCategory(input: CreateCategoryInput!): Category!
+  createCity(input: CreateCityInput!): City!
+  createCountry(input: CreateCountryInput!): Country!
+  createHotel(input: CreateHotelInput!): ManagedHotel!
+  createMyRoom(input: CreateRoomInput!): Room!
+  createMyRoomType(input: CreateRoomTypeInput!): ManagedRoomType!
+  createRoom(input: CreateRoomInput!): Room!
+  createRoomType(input: CreateRoomTypeInput!): ManagedRoomType!
+  deactivateHotel(id: ID!): ManagedHotel!
+  deactivateRoomType(id: ID!): ManagedRoomType!
+  login(input: LoginInput!): AuthTokens!
+  logout: Boolean!
+  logoutAll: Boolean!
+  publishHotel(id: ID!): ManagedHotel!
+  publishRoomType(id: ID!): ManagedRoomType!
+  refreshToken: AuthTokens!
+  removeHotelManager(id: ID!): ManagedHotel!
+  restoreAmenity(id: ID!): Amenity!
+  restoreCategory(id: ID!): Category!
+  restoreCity(id: ID!): City!
+  restoreCountry(id: ID!): Country!
+  restoreHotel(id: ID!): ManagedHotel!
+  restoreRoomType(id: ID!): ManagedRoomType!
+  revokeSession(id: ID!): Boolean!
+  signup(input: SignupInput!): AuthTokens!
+  updateAmenity(id: ID!, input: UpdateAmenityInput!): Amenity!
+  updateCategory(id: ID!, input: UpdateCategoryInput!): Category!
+  updateCity(id: ID!, input: UpdateCityInput!): City!
+  updateCountry(id: ID!, input: UpdateCountryInput!): Country!
+  updateHotelByAdmin(id: ID!, input: UpdateHotelByAdminInput!): ManagedHotel!
+  updateMember(input: UpdateMemberInput!): Member!
+  updateMemberByAdmin(id: ID!, input: AdminUpdateMemberInput!): Member!
+  updateMyHotel(id: ID!, input: UpdateMyHotelInput!): ManagedHotel!
+  updateMyRoom(id: ID!, input: UpdateRoomInput!): Room!
+  updateMyRoomStatus(id: ID!, status: RoomStatus!): Room!
+  updateMyRoomType(id: ID!, input: UpdateRoomTypeInput!): ManagedRoomType!
+  updateRoomByAdmin(id: ID!, input: UpdateRoomInput!): Room!
+  updateRoomStatusByAdmin(id: ID!, status: RoomStatus!): Room!
+  updateRoomTypeByAdmin(id: ID!, input: UpdateRoomTypeInput!): ManagedRoomType!
+}
+
+type Query {
+  checkRoomAvailability(input: CheckRoomAvailabilityInput!): RoomAvailability!
+  getAllAmenitiesByAdmin(input: AdminAmenityListInput! = {page: 1, pageSize: 20}): AmenityPage!
+  getAllBookingsByAdmin(input: ManagedBookingListInput!): BookingPage!
+  getAllCategoriesByAdmin(input: AdminCategoryListInput! = {page: 1, pageSize: 20}): CategoryPage!
+  getAllCitiesByAdmin(input: AdminCityListInput! = {page: 1, pageSize: 20}): CityPage!
+  getAllCountriesByAdmin(input: AdminCountryListInput! = {page: 1, pageSize: 20}): CountryPage!
+  getAllHotelsByAdmin(input: ManagedHotelListInput! = {page: 1, pageSize: 20}): ManagedHotelPage!
+  getAllMembers(input: MemberListInput! = {page: 1, pageSize: 20, sort: NEWEST}): MemberPage!
+  getAllRoomTypesByAdmin(input: ManagedRoomTypeListInput! = {page: 1, pageSize: 20}): ManagedRoomTypePage!
+  getAllRoomsByAdmin(input: ManagedRoomListInput! = {page: 1, pageSize: 20}): RoomPage!
+  getAmenities(input: AmenityListInput! = {page: 1, pageSize: 20}): AmenityPage!
+  getAvailableRoomTypes(input: AvailableRoomTypesInput!): AvailableRoomTypePage!
+  getBookingByAdmin(input: BookingLookupInput!): Booking!
+  getCategories(input: CategoryListInput! = {page: 1, pageSize: 20}): CategoryPage!
+  getCities(input: CityListInput! = {page: 1, pageSize: 20}): CityPage!
+  getCity(citySlug: String!, countrySlug: String!): City!
+  getCountries(input: CountryListInput! = {page: 1, pageSize: 20}): CountryPage!
+  getCountry(slug: String!): Country!
+  getFeaturedCities(input: CityListInput! = {page: 1, pageSize: 20}): CityPage!
+  getFeaturedCountries(input: CountryListInput! = {page: 1, pageSize: 20}): CountryPage!
+  getFeaturedHotels(input: HotelListInput! = {page: 1, pageSize: 20}): HotelPage!
+  getHotel(slug: String!): Hotel!
+  getHotelByAdmin(id: ID!): ManagedHotel!
+  getHotels(input: HotelListInput! = {page: 1, pageSize: 20}): HotelPage!
+  getHotelsByCategory(categoryId: ID!, input: HotelListInput! = {page: 1, pageSize: 20}): HotelPage!
+  getHotelsByCity(cityId: ID!, input: HotelListInput! = {page: 1, pageSize: 20}): HotelPage!
+  getHotelsByCountry(countryId: ID!, input: HotelListInput! = {page: 1, pageSize: 20}): HotelPage!
+  getMe: Member!
+  getMemberById(id: ID!): Member!
+  getMyBooking(input: BookingLookupInput!): Booking!
+  getMyBookings(input: BookingListInput!): BookingPage!
+  getMyHotelBooking(input: BookingLookupInput!): Booking!
+  getMyHotelBookings(input: ManagedBookingListInput!): BookingPage!
+  getMyHotels(input: ManagedHotelListInput! = {page: 1, pageSize: 20}): ManagedHotelPage!
+  getMyRoomTypes(input: ManagedRoomTypeListInput! = {page: 1, pageSize: 20}): ManagedRoomTypePage!
+  getMyRooms(input: ManagedRoomListInput! = {page: 1, pageSize: 20}): RoomPage!
+  getMySessions: [MemberSession!]!
+  getRoomType(hotelSlug: String!, roomTypeSlug: String!): RoomType!
+  getRoomTypeByAdmin(id: ID!): ManagedRoomType!
+  getRoomTypesByHotel(hotelSlug: String!, input: RoomTypeListInput! = {page: 1, pageSize: 20}): RoomTypePage!
+  getSearchSuggestions(input: SearchSuggestionsInput!): SearchSuggestions!
+  hello: String!
+  searchHotels(input: SearchHotelsInput!): HotelSearchPage!
+}
+
+type Room {
+  _id: ID!
+  createdAt: DateTime!
+  hotelId: ID!
+  roomFloor: String
+  roomNumber: String!
+  roomStatus: RoomStatus!
+  roomTypeId: ID!
+  updatedAt: DateTime!
+}
+
+type RoomAvailability {
+  available: Boolean!
+  checkIn: String!
+  checkOut: String!
+  currency: String!
+  estimatedTotalPrice: MinorUnitAmount
+  nightlyPrice: MinorUnitAmount
+  nights: Int!
+  rooms: Int!
+}
+
+type RoomBed {
+  bedType: BedType!
+  quantity: Int!
+}
+
+input RoomBedInput {
+  bedType: BedType!
+  quantity: Int!
+}
+
+type RoomInventoryCounts {
+  active: Int!
+  archived: Int!
+  maintenance: Int!
+  outOfService: Int!
+  total: Int!
+}
+
+type RoomPage {
+  items: [Room!]!
+  page: Int!
+  pageSize: Int!
+  total: Int!
+}
+
+enum RoomStatus {
+  ACTIVE
+  ARCHIVED
+  MAINTENANCE
+  OUT_OF_SERVICE
+}
+
+type RoomType {
+  _id: ID!
+  createdAt: DateTime!
+  hotelId: ID!
+  roomAmenities: [ID!]!
+  roomBasePrice: MinorUnitAmount!
+  roomBeds: [RoomBed!]!
+  roomCurrency: String!
+  roomCurrencyMinorUnits: Int!
+  roomDescription: String
+  roomImages: [HotelImage!]!
+  roomMaxAdults: Int!
+  roomMaxChildren: Int!
+  roomMaxGuests: Int!
+  roomSize: Float!
+  roomStatus: RoomTypeStatus!
+  roomTypeName: String!
+  roomTypeSlug: String!
+  updatedAt: DateTime!
+}
+
+input RoomTypeListInput {
+  adults: Int
+  amenityIds: [ID!]
+  children: Int
+  currency: String
+  guests: Int
+  page: Int! = 1
+  pageSize: Int! = 20
+  search: String
+  sort: RoomTypeSort
+}
+
+type RoomTypePage {
+  items: [RoomType!]!
+  page: Int!
+  pageSize: Int!
+  total: Int!
+}
+
+enum RoomTypeSort {
+  NAME_ASC
+  NAME_DESC
+  PRICE_ASC
+  PRICE_DESC
+}
+
+enum RoomTypeStatus {
+  ACTIVE
+  ARCHIVED
+  DRAFT
+  INACTIVE
+}
+
+input SearchGeoInput {
+  latitude: Float!
+  longitude: Float!
+  radiusKm: Float!
+}
+
+type SearchHotelResult {
+  amenities: [Amenity!]!
+  category: Category!
+  city: City!
+  country: Country!
+  distanceKm: Float
+  hotel: Hotel!
+  offerCount: Int!
+  offers: [AvailableRoomOffer!]!
+}
+
+input SearchHotelsInput {
+  adults: Int!
+  categoryIds: [ID!]
+  checkIn: String
+  checkOut: String
+  children: Int! = 0
+  cityId: ID
+  citySlug: String
+  countryId: ID
+  countrySlug: String
+  currency: String
+  destination: String
+  featured: Boolean
+  geo: SearchGeoInput
+  hotelAmenityIds: [ID!]
+  hotelName: String
+  maxPrice: MinorUnitAmount
+  minPrice: MinorUnitAmount
+  page: Int! = 1
+  pageSize: Int! = 20
+  roomAmenityIds: [ID!]
+  rooms: Int! = 1
+  sort: SearchSort! = NEWEST
+  stars: [Int!]
+}
+
+enum SearchSort {
+  DISTANCE_ASC
+  NAME_ASC
+  NAME_DESC
+  NEWEST
+  PRICE_ASC
+  PRICE_DESC
+  STARS_DESC
+}
+
+type SearchSuggestions {
+  cities: [CatalogSuggestion!]!
+  countries: [CatalogSuggestion!]!
+  hotels: [CatalogSuggestion!]!
+}
+
+input SearchSuggestionsInput {
+  limit: Int! = 5
+  search: String!
+}
+
+input SignupInput {
+  memberEmail: String!
+  memberNick: String!
+  memberPassword: String!
+}
+
+input UpdateAmenityInput {
+  amenityDescription: String
+  amenityIcon: String
+  amenityName: String
+  amenityOrder: Int
+  amenityStatus: CatalogStatus
+  translations: CatalogTranslationsInput
+}
+
+input UpdateCategoryInput {
+  categoryDescription: String
+  categoryImage: String
+  categoryName: String
+  categoryOrder: Int
+  categoryStatus: CatalogStatus
+  translations: CatalogTranslationsInput
+}
+
+input UpdateCityInput {
+  cityDescription: String
+  cityFeatured: Boolean
+  cityImage: String
+  cityLatitude: Float
+  cityLongitude: Float
+  cityName: String
+  cityStatus: CatalogStatus
+  cityTimezone: String
+  translations: CatalogTranslationsInput
+}
+
+input UpdateCountryInput {
+  countryCurrency: String
+  countryDescription: String
+  countryFeatured: Boolean
+  countryImage: String
+  countryName: String
+  countryStatus: CatalogStatus
+  translations: CatalogTranslationsInput
+}
+
+input UpdateHotelByAdminInput {
+  categoryId: ID
+  cityId: ID
+  countryId: ID
+  hotelAddress: String
+  hotelAmenities: [ID!]
+  hotelCheckIn: String
+  hotelCheckOut: String
+  hotelDescription: String
+  hotelEmail: String
+  hotelFeatured: Boolean
+  hotelImages: [HotelImageInput!]
+  hotelLocation: HotelLocationInput
+  hotelName: String
+  hotelPhone: String
+  hotelPolicies: HotelPoliciesInput
+  hotelStars: Int
+  hotelWebsite: String
+  translations: HotelTranslationsInput
+}
+
+input UpdateMemberInput {
+  memberCountry: String
+  memberFullName: String
+  memberImage: String
+  memberNick: String
+  memberPhone: String
+  memberPreferredLanguage: Locale
+}
+
+input UpdateMyHotelInput {
+  hotelAmenities: [ID!]
+  hotelDescription: String
+  hotelImages: [HotelImageInput!]
+  hotelPolicies: HotelPoliciesInput
+  translations: HotelManagerTranslationsInput
+}
+
+input UpdateRoomInput {
+  roomFloor: String
+  roomNumber: String
+  roomTypeId: ID
+}
+
+input UpdateRoomTypeInput {
+  roomAmenities: [ID!]
+  roomBasePrice: MinorUnitAmount
+  roomBeds: [RoomBedInput!]
+  roomCurrency: String
+  roomDescription: String
+  roomImages: [HotelImageInput!]
+  roomMaxAdults: Int
+  roomMaxChildren: Int
+  roomMaxGuests: Int
+  roomSize: Float
+  roomTypeName: String
+  translations: CatalogTranslationsInput
+}

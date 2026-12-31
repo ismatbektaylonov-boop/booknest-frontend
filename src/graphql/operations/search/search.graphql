@@ -1,0 +1,51 @@
+query SearchHotels($input: SearchHotelsInput!) {
+  searchHotels(input: $input) {
+    dateAware
+    items {
+      hotel {
+        ...CatalogHotel
+      }
+      country {
+        ...CatalogCountry
+      }
+      city {
+        ...CatalogCity
+      }
+      category {
+        ...CatalogCategory
+      }
+      amenities {
+        ...CatalogAmenity
+      }
+      distanceKm
+      offerCount
+      offers {
+        ...RoomOffer
+      }
+    }
+    page
+    pageSize
+    total
+  }
+}
+
+fragment Suggestion on CatalogSuggestion {
+  _id
+  countrySlug
+  name
+  slug
+}
+
+query GetSearchSuggestions($input: SearchSuggestionsInput!) {
+  getSearchSuggestions(input: $input) {
+    cities {
+      ...Suggestion
+    }
+    countries {
+      ...Suggestion
+    }
+    hotels {
+      ...Suggestion
+    }
+  }
+}

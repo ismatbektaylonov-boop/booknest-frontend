@@ -2,15 +2,25 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { BookNestLogo } from "@/components/brand/booknest-logo";
-import { Container } from "@/components/layout/primitives";
+import {
+  Container,
+  ResponsiveGrid,
+  Section,
+  SectionHeading,
+} from "@/components/layout/primitives";
+import { LoadingState } from "@/components/layout/states";
 import { LanguageSelector } from "@/components/locale/language-selector";
+import { CatalogPreview } from "@/features/catalog/catalog-preview";
 import { isLocale } from "@/i18n/locales";
 
 export default async function Home({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
-  const homepage = await getTranslations("Homepage");
+  const [homepage, loading] = await Promise.all([
+    getTranslations("Homepage"),
+    getTranslations("Loading"),
+  ]);
 
   return (
     <main>
@@ -33,6 +43,25 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
           </h1>
           <p className="mt-4 text-body">{homepage("tagline")}</p>
         </div>
+        <Section
+          aria-labelledby="catalog-heading"
+          className="pt-8 sm:pt-10 lg:pt-12"
+        >
+          <SectionHeading
+            id="catalog-heading"
+            title={homepage("catalogTitle")}
+          />
+          <Suspense
+            fallback={
+              <ResponsiveGrid columns={2}>
+                <LoadingState label={loading("catalog")} />
+                <LoadingState label={loading("catalog")} />
+              </ResponsiveGrid>
+            }
+          >
+            <CatalogPreview locale={locale} />
+          </Suspense>
+        </Section>
       </Container>
     </main>
   );

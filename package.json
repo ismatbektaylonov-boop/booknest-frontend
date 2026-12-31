@@ -10,9 +10,14 @@
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "i18n:check": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/check-translations.mjs"
+    "i18n:check": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/check-translations.mjs",
+    "graphql:schema": "node --env-file-if-exists=.env.local scripts/refresh-schema.mjs",
+    "graphql:generate": "graphql-codegen --config codegen.ts",
+    "graphql:check": "graphql-codegen --config codegen.ts --check"
   },
   "dependencies": {
+    "@apollo/client": "4.3.12",
+    "@apollo/client-integration-nextjs": "0.14.5",
     "@fontsource-variable/inter": "6.0.2",
     "@fontsource-variable/playfair-display": "6.0.2",
     "@radix-ui/react-checkbox": "1.4.8",
@@ -23,14 +28,18 @@
     "@radix-ui/react-tooltip": "1.5.3",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
+    "graphql": "16.15.0",
     "lucide-react": "1.97.0",
     "next": "16.5.3",
     "next-intl": "4.17.5",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "rxjs": "7.8.2",
     "tailwind-merge": "3.7.3"
   },
   "devDependencies": {
+    "@graphql-codegen/cli": "7.4.6",
+    "@graphql-codegen/client-preset": "6.2.3",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -40,5 +49,10 @@
     "prettier": "3.10.3",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
+  },
+  "overrides": {
+    "graphql-config": {
+      "minimatch": "11.0.31"
+    }
   }
 }

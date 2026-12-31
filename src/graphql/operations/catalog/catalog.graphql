@@ -1,0 +1,145 @@
+fragment CatalogCountry on Country {
+  _id
+  countryCode
+  countryCurrency
+  countryDescription
+  countryFeatured
+  countryImage
+  countryName
+  countrySlug
+}
+
+fragment CatalogCity on City {
+  _id
+  cityDescription
+  cityFeatured
+  cityImage
+  cityName
+  citySlug
+  cityTimezone
+  countryId
+}
+
+fragment CatalogCategory on Category {
+  _id
+  categoryDescription
+  categoryImage
+  categoryName
+  categoryOrder
+  categorySlug
+}
+
+fragment CatalogAmenity on Amenity {
+  _id
+  amenityDescription
+  amenityIcon
+  amenityName
+  amenityOrder
+  amenitySlug
+}
+
+fragment CatalogHotel on Hotel {
+  _id
+  categoryId
+  cityId
+  countryId
+  hotelDescription
+  hotelFeatured
+  hotelImages {
+    alt
+    isCover
+    sortOrder
+    url
+  }
+  hotelName
+  hotelSlug
+  hotelStars
+}
+
+query GetCountries($input: CountryListInput! = {}) {
+  getCountries(input: $input) {
+    items {
+      ...CatalogCountry
+    }
+    page
+    pageSize
+    total
+  }
+}
+
+query GetFeaturedCountries($input: CountryListInput! = {}) {
+  getFeaturedCountries(input: $input) {
+    items {
+      ...CatalogCountry
+    }
+    page
+    pageSize
+    total
+  }
+}
+
+query GetCities($input: CityListInput! = {}) {
+  getCities(input: $input) {
+    items {
+      ...CatalogCity
+    }
+    page
+    pageSize
+    total
+  }
+}
+
+query GetFeaturedCities($input: CityListInput! = {}) {
+  getFeaturedCities(input: $input) {
+    items {
+      ...CatalogCity
+    }
+    page
+    pageSize
+    total
+  }
+}
+
+query GetCategories($input: CategoryListInput! = {}) {
+  getCategories(input: $input) {
+    items {
+      ...CatalogCategory
+    }
+    page
+    pageSize
+    total
+  }
+}
+
+query GetAmenities($input: AmenityListInput! = {}) {
+  getAmenities(input: $input) {
+    items {
+      ...CatalogAmenity
+    }
+    page
+    pageSize
+    total
+  }
+}
+
+query GetHotels($input: HotelListInput! = {}) {
+  getHotels(input: $input) {
+    items {
+      ...CatalogHotel
+    }
+    page
+    pageSize
+    total
+  }
+}
+
+query GetFeaturedHotels($input: HotelListInput! = {}) {
+  getFeaturedHotels(input: $input) {
+    items {
+      ...CatalogHotel
+    }
+    page
+    pageSize
+    total
+  }
+}
