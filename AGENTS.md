@@ -20,7 +20,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 This project uses the Next.js App Router, React, strict TypeScript, Tailwind CSS through Turbopack, ESLint, Prettier, and npm. Imports starting with `@/` resolve to `src/`.
 
-Keep routes and layouts in `src/app`, startup configuration in `src/config`, locale settings in `src/i18n`, and global styles in `src/styles`. Keep reusable UI in `src/components/ui`, brand and layout primitives in `src/components/brand` and `src/components/layout`, stay presentation in `src/features/stays`, and shared helpers in `src/lib`. Add `graphql`, `hooks`, `providers`, and `types` under `src/` as real consumers appear. The [README](README.md#architecture) defines each directory's responsibilities and the planned integrations. Use Server Components by default. Add Client Components at the boundaries that need state, event handlers, or browser APIs.
+Keep routes and layouts in `src/app`, startup configuration in `src/config`, locale settings in `src/i18n`, and global styles in `src/styles`. Keep reusable UI in `src/components/ui`, brand and layout primitives in `src/components/brand` and `src/components/layout`, stay presentation in `src/features/stays`, and shared helpers in `src/lib`. Keep GraphQL transport, schema, operations, and generated documents in `src/graphql`. Add `hooks`, `providers`, and `types` under `src/` as real consumers appear. The [README](README.md#architecture) defines each directory's responsibilities and the planned integrations. Use Server Components by default. Add Client Components at the boundaries that need state, event handlers, or browser APIs.
 
 ## Environment and checks
 
@@ -28,7 +28,15 @@ Use Node.js 22.13 or newer in the Node.js 22 line and npm. Run `npm ci` and copy
 
 `npm run dev` and `npm start` use port 7006. Run `npm run build` before starting production. The backend uses port 7005 and allows `http://localhost:7006` for local CORS. Use `GET /health` and `GET /health/ready` to check backend liveness and database readiness.
 
-Run `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm run build`, `npm audit`, and `npm audit --omit=dev` before completing the foundation. Use `npm run format` to format project files.
+Run `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm run build`, `npm audit`, and `npm audit --omit=dev` before completing changes. Use `npm run format` to format project files.
+
+## Internationalization and GraphQL
+
+Put public pages under `src/app/[locale]`. Use the shared next-intl definitions and navigation helpers in `src/i18n`. Keep English as the fallback for `en`, `uz`, `ko`, `ru`, and `ja`. Preserve the explicit path locale before cookie and browser language detection. Keep all dictionaries aligned and run `npm run i18n:check` for message changes. Preserve the design preview and static assets outside locale redirects.
+
+Use the request-scoped Apollo server client for Server Components and a locale-keyed browser provider for interactive GraphQL queries. Both use validated public configuration and the route locale as `Accept-Language`. Keep the public transport credential-free and preserve request-time, uncached reads for availability and booking information. Show localized error states from machine-readable codes and treat successful empty responses as data.
+
+Run `npm run graphql:schema` against the development backend to refresh the schema, then `npm run graphql:generate` and `npm run graphql:check`. Keep generated files and the schema snapshot in Git so production builds work offline. Run `npm run test:integration` with the checkout's dev server stopped. Use `npm run test:catalog:live` for read-only checks against the existing catalog.
 
 ## Brand
 

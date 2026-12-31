@@ -13,7 +13,9 @@
     "i18n:check": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/check-translations.mjs",
     "graphql:schema": "node --env-file-if-exists=.env.local scripts/refresh-schema.mjs",
     "graphql:generate": "graphql-codegen --config codegen.ts",
-    "graphql:check": "graphql-codegen --config codegen.ts --check"
+    "graphql:check": "graphql-codegen --config codegen.ts --check",
+    "test:integration": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types tests/integration.mjs",
+    "test:catalog:live": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --env-file-if-exists=.env.local scripts/check-live-catalog.mjs"
   },
   "dependencies": {
     "@apollo/client": "4.3.12",
@@ -46,6 +48,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "playwright-core": "1.66.1",
     "prettier": "3.10.3",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
