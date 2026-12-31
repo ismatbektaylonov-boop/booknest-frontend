@@ -1,6 +1,6 @@
 # BookNest frontend
 
-BookNest is an international hotel booking platform. The frontend includes a localized catalog starter and a development-only design system preview.
+BookNest is an international hotel booking platform. The frontend includes a localized homepage, hotel discovery, and a development-only design system preview.
 
 ## Local setup
 
@@ -22,7 +22,7 @@ Open [http://localhost:7006](http://localhost:7006). Development and production 
 
 Set this variable in `.env.local` or the deployment environment before running Next.js commands. Configuration loading requires an absolute HTTP(S) endpoint with no embedded credentials, query string, or fragment. Next.js can expose `NEXT_PUBLIC_` values to the browser and inline them at build time. Keep MongoDB credentials, JWT secrets, and other backend credentials in the backend environment or secret manager. Git tracks `.env.example` and ignores private environment files.
 
-The NestJS backend runs separately from the sibling `booknest-backend` directory. Its [README](https://github.com/ismatbektaylonov-boop/booknest-backend) covers setup and GraphQL operations. Check liveness at `http://localhost:7005/health` and MongoDB readiness at `http://localhost:7005/health/ready`. GraphQL uses `POST http://localhost:7005/graphql` and the backend's local CORS origin is `http://localhost:7006`. The starter page loads real countries and categories at request time, with localized loading, empty, and error states. Its shell also renders when the backend is offline.
+The NestJS backend runs separately from the sibling `booknest-backend` directory. Its [README](https://github.com/ismatbektaylonov-boop/booknest-backend) covers setup and GraphQL operations. Check liveness at `http://localhost:7005/health` and MongoDB readiness at `http://localhost:7005/health/ready`. GraphQL uses `POST http://localhost:7005/graphql` and the backend's local CORS origin is `http://localhost:7006`. The homepage reads featured destinations, stay categories, and featured hotels at request time. It provides localized loading, empty, and retryable error states when catalog data is unavailable.
 
 ## Architecture
 
@@ -56,7 +56,7 @@ Keep English and the four translated dictionaries in `messages/` aligned by name
 
 ## GraphQL integration
 
-The server client uses Apollo's official Next.js integration to create one client per React Server Component request. Interactive catalog refreshes use a separate browser client scoped to the locale. Changing locale remounts the provider and creates a new normalized cache, including when localized records share the same IDs. The starter uses request-time rendering, Apollo `no-cache`, and HTTP `no-store`. Both transports send `Accept-Language` from the current route and omit credentials. Future authentication will need a session-scoped browser cache and a server-only credential mechanism.
+The server client uses Apollo's official Next.js integration to create one client per React Server Component request. Interactive destination suggestions use a separate browser client scoped to the locale. Changing locale remounts the provider and creates a new normalized cache, including when localized records share the same IDs. Catalog, suggestions, and search use request-time rendering, Apollo `no-cache`, and HTTP `no-store`. Both transports send `Accept-Language` from the current route and omit credentials. Future authentication will need a session-scoped browser cache and a server-only credential mechanism.
 
 Public catalog queries cover countries, featured countries, cities, featured cities, categories, amenities, hotels, and featured hotels. Search suggestions, hotel search, room offers, and availability checks use typed documents in `src/graphql/operations`. Pass date-only stay inputs and let the backend apply visibility, capacity, inventory, sorting, and pagination. Prices remain in minor units. For display precision, use the currency metadata provided with room offers. The standalone availability response includes a currency code and nullable price estimates.
 
@@ -66,7 +66,26 @@ Use `extensions.code` and HTTP status to select localized errors from `messages/
 
 Refresh `src/graphql/schema.graphql` with `npm run graphql:schema` against a development backend with GraphQL introspection enabled. Run `npm run graphql:generate` from the snapshot, review both changes, and commit the schema and generated documents together. Run `npm run graphql:check` to detect drift. The client preset maps `DateTime` to strings and `MinorUnitAmount` to numbers, retaining schema nullability. Edit the source operations and regenerate when changing their types. Production builds use the committed snapshot and generated files with the backend offline.
 
-This phase supplies read-only catalog integration and operation documents. The final homepage, interactive search, account screens, checkout, and member language synchronization are scheduled for later phases.
+## Homepage and navigation
+
+The localized layout provides the sticky header, navigation drawer, and footer. The home header overlays the full-bleed hero, then switches to Ivory and Deep Green when scrolling. The three-image slideshow loads its first frame eagerly and subsequent frames on demand. The controls support keyboard navigation, and the slideshow stays manual when reduced motion is requested.
+
+GraphQL supplies the destination and category references and their localized labels. Featured hotels and search results use published inventory and its catalog images. Empty featured inventory has a dedicated state. The original editorial photography and its provenance are listed in the [image asset manifest](IMAGE-ASSETS.md). The collection is editorial travel inspiration. Account access is planned for a later phase, and the localized sign-in link explains current availability.
+
+## Hotel search handoff
+
+The homepage search submits to `/{locale}/search`, which runs the typed `SearchHotels` query and displays results or a localized empty or error state. The route is the handoff for the full search experience in Phase 08.5.
+
+| Query parameter               | Meaning                                                                                          |
+| ----------------------------- | ------------------------------------------------------------------------------------------------ |
+| `destination`                 | Display or free-text destination, up to 80 characters                                            |
+| `countrySlug`, `citySlug`     | Stable catalog filters. City selections include the parent country.                              |
+| `hotelName`                   | Hotel suggestion filter. Structured destination or hotel filters take precedence over free text. |
+| `categoryId`                  | One public category identifier, sent to GraphQL as `categoryIds`.                                |
+| `checkIn`, `checkOut`         | Optional date pair in `YYYY-MM-DD`.                                                              |
+| `adults`, `children`, `rooms` | Integers. Omitted values default to 2, 0, and 1.                                                 |
+
+Changing the form updates the current URL draft so language switching preserves the inputs. On the results page, submit the form to refresh results for the draft. The frontend permits 1–8 rooms, up to 160 guests including up to 152 children, and at least one adult per room. It accepts stays up to the backend’s current 30-night default and defers hotel-local availability and capacity to the backend. Suggestions are debounced, canceled on a new input, and fetched using the current route locale.
 
 ## Brand
 
@@ -118,7 +137,7 @@ Use accessible names for icon-only controls, associated labels for fields, and `
 | `npm audit`                 | Audit all dependencies                                          |
 | `npm audit --omit=dev`      | Audit production dependencies                                   |
 
-The integration test uses an installed Google Chrome and starts Next.js on port 7016. Stop any development server for this checkout first. Set `BOOKNEST_BROWSER_EXECUTABLE` to use a different Chromium executable. The fixture tests cache isolation, language switching, and error recovery without contacting the backend. The separate live check expects the existing localized Japan catalog record and sends query operations only.
+The integration test uses an installed Google Chrome and starts Next.js on port 7016. Stop any development server for this checkout first. Set `BOOKNEST_BROWSER_EXECUTABLE` to use a different Chromium executable. The fixture tests five locales, three viewport widths, locale isolation, navbar and drawer behavior, slideshow, search validation and handoff, published and empty inventory, and error recovery without contacting the backend. The separate live check expects the existing localized Japan catalog record and sends query operations only.
 
 ## Git workflow
 

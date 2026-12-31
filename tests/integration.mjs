@@ -6,15 +6,53 @@ import { createServer } from "node:http";
 import { setTimeout } from "node:timers/promises";
 import { buildSchema, graphql } from "graphql";
 import { chromium } from "playwright-core";
+import {
+  initialSearch,
+  searchInput,
+  validateSearch,
+  writeSearch,
+} from "../src/features/hotel-search/search-params.ts";
 import { supportedLocales } from "../src/i18n/locales.ts";
+
+const fixtureTime = Date.UTC(2027, 0, 1, 18);
+for (const [draft, expected] of [
+  [{ checkIn: "2027-02-30", checkOut: "2027-03-03" }, "invalidDates"],
+  [{ checkIn: "2026-12-30", checkOut: "2027-01-04" }, "pastDate"],
+  [{ checkIn: "2027-02-05", checkOut: "2027-02-03" }, "dateOrder"],
+  [{ checkIn: "2027-01-05", checkOut: "2027-02-05" }, "stayLimit"],
+  [{ adults: "3", children: "200" }, "guestLimit"],
+  [{ rooms: "3" }, "adultsPerRoom"],
+  [{ checkIn: "2027-02-03", checkOut: "2027-02-05", rooms: "2" }, null],
+]) {
+  assert.equal(
+    validateSearch({ ...initialSearch, ...draft }, fixtureTime),
+    expected,
+  );
+}
+const countryDraft = {
+  ...initialSearch,
+  destination: "Japan",
+  countrySlug: "japan",
+  adults: "3",
+};
+assert.deepEqual(searchInput(countryDraft), {
+  adults: 3,
+  children: 0,
+  rooms: 1,
+  countrySlug: "japan",
+});
+assert.equal(
+  writeSearch(countryDraft, new URLSearchParams("tag=a&tag=b")).toString(),
+  "tag=a&tag=b&destination=Japan&adults=3&countrySlug=japan",
+);
 
 const app = "http://127.0.0.1:7016";
 const catalogs = {
-  en: ["Japan", "Boutique hotels"],
-  uz: ["Yaponiya", "Butik mehmonxonalar"],
-  ko: ["일본", "부티크 호텔"],
-  ru: ["Япония", "Бутик-отели"],
-  ja: ["日本", "ブティックホテル"],
+  en: ["Japan", "Luxury hotels", "Tokyo"],
+  uz: ["Yaponiya", "Hashamatli mehmonxonalar", "Tokio"],
+  ko: ["일본", "럭셔리 호텔", "도쿄"],
+  ru: ["Япония", "Отели класса люкс", "Токио"],
+  ja: ["日本", "高級ホテル", "東京"],
 };
 const schema = buildSchema(
   await readFile(
@@ -30,7 +68,51 @@ const applicationErrors = {
   missing: "NOT_FOUND",
 };
 let failure;
-let slowEnglishBrowser;
+let delayedSuggestion;
+let publishFixture = false;
+
+function pageOf(items) {
+  return { items, page: 1, pageSize: 20, total: items.length };
+}
+
+function makeCatalog(locale) {
+  const [countryName, categoryName, cityName] = catalogs[locale];
+  const country = {
+    _id: "507f1f77bcf86cd799439011",
+    countryName,
+    countrySlug: "japan",
+    countryCode: "JP",
+    countryCurrency: "JPY",
+    countryFeatured: true,
+  };
+  const city = {
+    _id: "507f1f77bcf86cd799439012",
+    countryId: country._id,
+    cityName,
+    citySlug: "tokyo",
+    cityFeatured: true,
+    cityTimezone: "Asia/Tokyo",
+  };
+  const category = {
+    _id: "507f1f77bcf86cd799439013",
+    categoryName,
+    categorySlug: "luxury-hotels",
+    categoryOrder: 1,
+  };
+  const hotel = {
+    _id: "507f1f77bcf86cd799439014",
+    countryId: country._id,
+    cityId: city._id,
+    categoryId: category._id,
+    hotelName: "Fixture hotel",
+    hotelSlug: "fixture-hotel",
+    hotelStars: 4,
+    hotelFeatured: true,
+    hotelImages: [],
+  };
+  return { country, city, category, hotel };
+}
+
 const fixture = createServer(async (request, response) => {
   response.setHeader("Access-Control-Allow-Origin", app);
   response.setHeader(
@@ -39,14 +121,9 @@ const fixture = createServer(async (request, response) => {
   );
   response.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   response.setHeader("Content-Type", "application/json");
-  if (request.method === "OPTIONS") {
-    response.writeHead(204).end();
-    return;
-  }
-  if (request.method !== "POST" || request.url !== "/graphql") {
-    response.writeHead(404).end();
-    return;
-  }
+  if (request.method === "OPTIONS") return response.writeHead(204).end();
+  if (request.method !== "POST" || request.url !== "/graphql")
+    return response.writeHead(404).end();
 
   try {
     let body = "";
@@ -54,7 +131,12 @@ const fixture = createServer(async (request, response) => {
     const input = JSON.parse(body);
     const locale = request.headers["accept-language"];
     const fromBrowser = request.headers.origin === app;
-    calls.push({ locale, fromBrowser, operation: input.operationName });
+    calls.push({
+      locale,
+      fromBrowser,
+      operation: input.operationName,
+      variables: input.variables,
+    });
     assert.equal(request.headers.authorization, undefined);
     assert.equal(request.headers.cookie, undefined);
     assert.ok(supportedLocales.includes(locale));
@@ -63,65 +145,66 @@ const fixture = createServer(async (request, response) => {
         !input.query.includes("mutation "),
     );
 
-    if (fromBrowser && locale === "en" && slowEnglishBrowser)
-      await slowEnglishBrowser;
+    const search = input.variables?.input?.search;
+    if (fromBrowser && search === "old" && delayedSuggestion)
+      await delayedSuggestion;
     if (failure === "network") return response.destroy();
     if (failure === "unavailable") return response.writeHead(503).end("{}");
-    const code = applicationErrors[failure];
-    if (code) {
+    if (applicationErrors[failure]) {
       return response.end(
         JSON.stringify({
           errors: [
             {
               message: "mock internal detail",
-              extensions: { code },
+              extensions: { code: applicationErrors[failure] },
             },
           ],
         }),
       );
     }
 
-    const [countryName, categoryName] = catalogs[locale];
-    const page = (items) => ({
-      items,
-      page: 1,
-      pageSize: 6,
-      total: items.length,
-    });
+    const { country, city, category, hotel } = makeCatalog(locale);
+    const rootValue = {
+      getFeaturedCountries: pageOf(failure === "empty" ? [] : [country]),
+      getFeaturedCities: pageOf(failure === "empty" ? [] : [city]),
+      getCategories: pageOf(failure === "empty" ? [] : [category]),
+      getFeaturedHotels: pageOf(publishFixture ? [hotel] : []),
+      getSearchSuggestions: {
+        cities: [],
+        hotels: [],
+        countries: [
+          {
+            _id: country._id,
+            slug: country.countrySlug,
+            name: search === "old" ? "Old fixture" : country.countryName,
+          },
+        ],
+      },
+      searchHotels: {
+        ...pageOf(
+          publishFixture && failure !== "empty"
+            ? [
+                {
+                  country,
+                  city,
+                  category,
+                  hotel,
+                  amenities: [],
+                  offerCount: 0,
+                  offers: [],
+                },
+              ]
+            : [],
+        ),
+        dateAware: Boolean(input.variables?.input?.checkIn),
+      },
+    };
     const result = await graphql({
       schema,
       source: input.query,
       operationName: input.operationName,
       variableValues: input.variables,
-      rootValue: {
-        getCountries: page(
-          failure === "empty"
-            ? []
-            : [
-                {
-                  _id: "same-country",
-                  countryCode: "JP",
-                  countryCurrency: "JPY",
-                  countryFeatured: true,
-                  countryName,
-                  countrySlug: "japan",
-                },
-              ],
-        ),
-        getCategories: page(
-          failure === "empty"
-            ? []
-            : [
-                {
-                  _id: "same-category",
-                  categoryName,
-                  categoryOrder: 1,
-                  categorySlug: "boutique",
-                },
-              ],
-        ),
-        getHotels: page([]),
-      },
+      rootValue,
     });
     response.end(JSON.stringify(result));
   } catch (error) {
@@ -189,6 +272,8 @@ try {
     "/logos/booknest-green.png",
     "/logos/booknest-gold.png",
     "/design-system",
+    "/en/help",
+    "/ja/sign-in",
   ]) {
     assert.equal(
       (await fetch(app + path, { redirect: "manual" })).status,
@@ -211,7 +296,12 @@ try {
         locale,
       );
       assert.ok(
-        ["GetCountries", "GetCategories"].every((operation) =>
+        [
+          "GetFeaturedCountries",
+          "GetFeaturedCities",
+          "GetCategories",
+          "GetFeaturedHotels",
+        ].every((operation) =>
           calls.some(
             (call) =>
               !call.fromBrowser &&
@@ -223,24 +313,12 @@ try {
     }),
   );
 
-  const listing = await fetch(graphQL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "Accept-Language": "en" },
-    body: JSON.stringify({
-      operationName: "GetHotels",
-      query: "query GetHotels { getHotels { items { _id } total } }",
-    }),
-  });
-  assert.deepEqual((await listing.json()).data.getHotels, {
-    items: [],
-    total: 0,
-  });
-
   browser = await chromium.launch(
     process.env.BOOKNEST_BROWSER_EXECUTABLE
       ? { executablePath: process.env.BOOKNEST_BROWSER_EXECUTABLE }
       : { channel: "chrome" },
   );
+
   for (const [locale, width] of [
     ["en", 375],
     ["uz", 768],
@@ -248,35 +326,52 @@ try {
     ["ru", 768],
     ["ja", 375],
   ]) {
-    const page = await browser.newPage({ viewport: { width, height: 950 } });
-    await page.goto(`${app}/${locale}`);
-    await page.getByText(catalogs[locale][0], { exact: true }).waitFor();
-    assert.equal(await page.locator("html").getAttribute("lang"), locale);
-    const overflow = await page.evaluate(async () => {
-      await document.fonts.ready;
-      return document.documentElement.scrollWidth > innerWidth;
+    const page = await browser.newPage({
+      viewport: { width, height: 900 },
+      reducedMotion: "reduce",
     });
-    assert.equal(overflow, false, locale);
+    await page.goto(`${app}/${locale}`);
+    await page
+      .getByRole("heading", { name: catalogs[locale][0], exact: true })
+      .waitFor();
+    assert.equal(await page.locator("html").getAttribute("lang"), locale);
+    const layout = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const hero = document
+        .querySelector("main section")
+        .getBoundingClientRect();
+      return {
+        overflow: document.documentElement.scrollWidth > innerWidth,
+        top: hero.top,
+        width: hero.width,
+        height: hero.height,
+        viewport: innerHeight,
+      };
+    });
+    assert.equal(layout.overflow, false, locale);
+    assert.equal(layout.top, 0, locale);
+    assert.equal(layout.width, width, locale);
+    assert.ok(layout.height >= layout.viewport, locale);
+    assert.equal(
+      await page
+        .locator("img[data-slide-active=true]")
+        .evaluate((el) => getComputedStyle(el).transitionProperty),
+      "none",
+    );
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("DOM.enable");
     await cdp.send("CSS.enable");
     const { root } = await cdp.send("DOM.getDocument");
     const { nodeId } = await cdp.send("DOM.querySelector", {
       nodeId: root.nodeId,
-      selector: "#catalog-heading",
+      selector: "main h1",
     });
     const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId });
     assert.ok(
       fonts.some(
-        ({ familyName, glyphCount }) =>
-          glyphCount > 0 && !/LastResort/i.test(familyName),
-      ),
-      locale,
-    );
-    assert.ok(
-      fonts.some(
-        ({ isCustomFont, glyphCount }) =>
+        ({ familyName, glyphCount, isCustomFont }) =>
           glyphCount > 0 &&
+          !/LastResort/i.test(familyName) &&
           isCustomFont === !(locale === "ko" || locale === "ja"),
       ),
       locale,
@@ -284,73 +379,180 @@ try {
     await page.close();
   }
 
-  const switcher = await browser.newPage({ locale: "en-US" });
-  await switcher.goto(app + "/en?tag=a&tag=b&stay=two%20rooms");
-  await switcher.getByText("Japan", { exact: true }).waitFor();
-  await switcher.getByRole("button", { name: "Refresh catalog" }).click();
-  await switcher.waitForFunction(
-    () => !document.querySelector("button[aria-busy=true]"),
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 900 },
+  });
+  await page.goto(app + "/en?tag=a&tag=b");
+  const header = page.locator("[data-navbar-tone]");
+  assert.equal(await header.getAttribute("data-navbar-tone"), "overlay");
+  await page.evaluate(() => window.scrollTo(0, 400));
+  await page.locator("[data-navbar-tone=ivory]").waitFor();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.locator("[data-navbar-tone=overlay]").waitFor();
+
+  const menu = page.getByRole("button", { name: "Menu", exact: true });
+  await menu.press("Enter");
+  const drawer = page.getByRole("dialog", { name: "Menu", exact: true });
+  await drawer.waitFor();
+  assert.ok(
+    await drawer.evaluate((node) => node.contains(document.activeElement)),
   );
   assert.ok(
-    calls.some(({ locale, fromBrowser }) => fromBrowser && locale === "en"),
+    await page.evaluate(() => document.body.hasAttribute("data-scroll-locked")),
+  );
+  await page.keyboard.press("Escape");
+  await drawer.waitFor({ state: "hidden" });
+  await page.waitForFunction(
+    () => document.activeElement.getAttribute("aria-label") === "Menu",
   );
 
-  let unblock;
-  slowEnglishBrowser = new Promise((resolve) => {
-    unblock = resolve;
+  await page.getByRole("button", { name: "Next image" }).click();
+  await page
+    .locator("img[data-slide-active=true][src*=hero-mountain]")
+    .waitFor();
+  await page.getByRole("button", { name: "Play slideshow" }).waitFor();
+  await page.getByRole("button", { name: "Previous image" }).click();
+  await page.locator("img[data-slide-active=true][src*=hero-coast]").waitFor();
+  await page.getByRole("button", { name: "Play slideshow" }).click();
+  await page
+    .locator("img[data-slide-active=true][src*=hero-mountain]")
+    .waitFor({ timeout: 15000 });
+  await page.getByRole("button", { name: "Pause slideshow" }).click();
+
+  await page
+    .getByRole("heading", { name: "More stays are on the way" })
+    .waitFor();
+  const destination = page.getByRole("combobox", { name: "Destination" });
+  let release;
+  delayedSuggestion = new Promise((resolve) => {
+    release = resolve;
   });
-  const pendingCalls = calls.length;
-  await switcher.getByRole("button", { name: "Refresh catalog" }).click();
+  await destination.fill("old");
+  await page.waitForFunction(
+    () =>
+      document
+        .querySelector("[role=combobox]")
+        .getAttribute("aria-expanded") === "true",
+  );
   for (
     let attempt = 0;
-    calls.length === pendingCalls && attempt < 50;
+    !calls.some(
+      (call) => call.fromBrowser && call.variables?.input?.search === "old",
+    ) && attempt < 70;
     attempt++
   )
-    await setTimeout(20);
+    await setTimeout(25);
   assert.ok(
-    calls
-      .slice(pendingCalls)
-      .some(({ locale, fromBrowser }) => fromBrowser && locale === "en"),
+    calls.some(
+      (call) =>
+        call.fromBrowser &&
+        call.locale === "en" &&
+        call.variables?.input?.search === "old",
+    ),
+  );
+  await destination.fill("Jap");
+  await page.getByRole("option", { name: /Japan/ }).waitFor();
+  release();
+  delayedSuggestion = undefined;
+  assert.equal(
+    await page.getByRole("option", { name: /Old fixture/ }).count(),
+    0,
+  );
+  await destination.press("ArrowDown");
+  await destination.press("Enter");
+  assert.equal(await destination.inputValue(), "Japan");
+
+  const days = (offset) =>
+    new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+  await page.getByLabel("Check-in", { exact: true }).fill(days(15));
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await page
+    .getByRole("alert")
+    .filter({ hasText: "both check-in and check-out dates" })
+    .waitFor();
+  await page.getByLabel("Check-out", { exact: true }).fill(days(18));
+  await page.getByLabel("Rooms", { exact: true }).fill("3");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await page
+    .getByRole("alert")
+    .filter({ hasText: "at least one adult" })
+    .waitFor();
+  await page.getByLabel("Adults", { exact: true }).fill("3");
+
+  await page.getByRole("button", { name: /Change language/ }).press("Enter");
+  await page.getByRole("menuitem", { name: "日本語" }).press("Enter");
+  await page.waitForURL("**/ja?*");
+  assert.equal(await page.locator("html").getAttribute("lang"), "ja");
+  assert.equal(
+    await page.getByRole("combobox", { name: "旅先" }).inputValue(),
+    "Japan",
   );
   assert.equal(
-    await switcher
-      .getByRole("button", { name: "Refresh catalog" })
-      .getAttribute("aria-busy"),
-    "true",
+    await page.getByLabel("チェックイン", { exact: true }).inputValue(),
+    days(15),
   );
-  const trigger = switcher.getByRole("button", { name: /Change language/ });
-  await trigger.focus();
-  await trigger.press("Enter");
-  const japanese = switcher.getByRole("menuitem", { name: "日本語" });
-  await japanese.press("Enter");
-  await switcher.waitForURL("**/ja?*");
-  await switcher.getByText("日本", { exact: true }).waitFor();
-  unblock();
-  slowEnglishBrowser = undefined;
-  const switched = new URL(switcher.url());
+  assert.equal(
+    await page.getByLabel("客室", { exact: true }).inputValue(),
+    "3",
+  );
+  const switched = new URL(page.url());
   assert.deepEqual(switched.searchParams.getAll("tag"), ["a", "b"]);
-  assert.equal(switched.searchParams.get("stay"), "two rooms");
-  assert.equal(await switcher.locator("html").getAttribute("lang"), "ja");
-  assert.equal(await switcher.getByText("Japan", { exact: true }).count(), 0);
-  await switcher.getByRole("button", { name: "カタログを更新" }).click();
-  await switcher.waitForFunction(
-    () => !document.querySelector("button[aria-busy=true]"),
-  );
-  assert.ok(
-    calls.some(({ locale, fromBrowser }) => fromBrowser && locale === "ja"),
-  );
   assert.equal(
-    (await switcher.context().cookies()).find(
-      ({ name }) => name === "NEXT_LOCALE",
+    (await page.context().cookies()).find(
+      (cookie) => cookie.name === "NEXT_LOCALE",
     )?.value,
     "ja",
   );
-  await switcher.goto(app);
-  assert.equal(new URL(switcher.url()).pathname, "/ja");
+  await page.getByRole("combobox", { name: "旅先" }).fill("日本");
+  await page.getByRole("option", { name: /日本/ }).waitFor();
+  assert.ok(
+    calls.some(
+      (call) =>
+        call.fromBrowser &&
+        call.locale === "ja" &&
+        call.operation === "GetSearchSuggestions",
+    ),
+  );
+  await page.getByRole("combobox", { name: "旅先" }).press("ArrowDown");
+  await page.getByRole("combobox", { name: "旅先" }).press("Enter");
+  await page.getByRole("button", { name: "検索", exact: true }).click();
+  await page.waitForURL("**/ja/search?*");
+  await page
+    .getByText("検索条件に合う宿泊先はありません", { exact: true })
+    .waitFor();
+  assert.ok(
+    calls.some(
+      (call) =>
+        call.locale === "ja" &&
+        call.operation === "SearchHotels" &&
+        call.variables.input.rooms === 3 &&
+        call.variables.input.countrySlug === "japan",
+    ),
+  );
 
-  const failed = await browser.newPage();
-  for (const [mode, visible] of [
-    ["empty", "Nothing to show yet"],
+  publishFixture = true;
+  await page.getByLabel("客室", { exact: true }).fill("2");
+  await page.getByRole("button", { name: "検索", exact: true }).click();
+  await page
+    .getByRole("heading", { name: "Fixture hotel", exact: true })
+    .waitFor();
+  assert.ok(
+    calls.some(
+      (call) =>
+        call.locale === "ja" &&
+        call.operation === "SearchHotels" &&
+        call.variables.input.rooms === 2,
+    ),
+  );
+  await page.goto(app + "/en");
+  await page
+    .locator("#featured-hotels")
+    .getByRole("heading", { name: "Fixture hotel" })
+    .waitFor();
+  publishFixture = false;
+
+  for (const [mode, message] of [
+    ["empty", "Destinations will appear here when available."],
     ["validation", "Some information is invalid."],
     ["unauthorized", "Sign in to continue."],
     ["forbidden", "You do not have access to this information."],
@@ -359,19 +561,18 @@ try {
     ["network", "Check your connection and try again."],
   ]) {
     failure = mode;
-    await failed.goto(app + "/en");
-    await failed
-      .getByText(visible, { exact: mode === "empty" })
-      .first()
-      .waitFor();
-    assert.equal(await failed.getByText("mock internal detail").count(), 0);
+    await page.goto(app + "/en");
+    await page.locator("#destinations").getByText(message).waitFor();
+    assert.equal(await page.getByText("mock internal detail").count(), 0);
   }
-
   failure = undefined;
-  await failed.getByRole("button", { name: "Try again" }).click();
-  await failed.getByText("Japan", { exact: true }).waitFor();
+  await page
+    .locator("#destinations")
+    .getByRole("button", { name: "Try again" })
+    .click();
+  await page.getByRole("heading", { name: "Japan", exact: true }).waitFor();
   console.log(
-    "Passed locale redirects, five concurrent SSR languages, viewport and font checks, keyboard language switching, repeated search parameters, per-locale browser requests, empty results, and recoverable errors.",
+    "Passed five locale SSR and font checks, three viewport widths, scroll and drawer behavior, slideshow and reduced motion, stale-suggestion rejection, localized search and URL persistence, real-schema inventory fixtures, and error recovery.",
   );
 } catch (error) {
   console.error(log);
@@ -381,8 +582,8 @@ try {
   if (server.exitCode === null) {
     try {
       process.kill(-server.pid, "SIGTERM");
-    } catch (cause) {
-      if (cause.code !== "ESRCH") throw cause;
+    } catch (error) {
+      if (error.code !== "ESRCH") throw error;
     }
     await exited;
   }

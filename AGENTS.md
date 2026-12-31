@@ -38,6 +38,12 @@ Use the request-scoped Apollo server client for Server Components and a locale-k
 
 Run `npm run graphql:schema` against the development backend to refresh the schema, then `npm run graphql:generate` and `npm run graphql:check`. Keep generated files and the schema snapshot in Git so production builds work offline. Run `npm run test:integration` with the checkout's dev server stopped. Use `npm run test:catalog:live` for read-only checks against the existing catalog.
 
+## Homepage and search
+
+Use the localized site layout for the shared header, navigation drawer, and footer. Preserve the homepage hero’s full-bleed viewport composition and keep slideshow playback optional and manual under reduced motion. Document editorial media and image provenance in `IMAGE-ASSETS.md`. Use only backend catalog images on published hotel cards.
+
+Maintain the `/{locale}/search` handoff and documented query parameters. Preserve draft search fields when changing locale, cancel stale autocomplete requests, and use the backend to decide availability. Handle empty featured hotel data as a normal outcome. The account link points to a localized availability notice until authentication is implemented.
+
 ## Brand
 
 Use Playfair Display for headings and Inter for body and UI text. The approved palette is background `#FAF9F6`, secondary `#EDE8DF`, primary `#183B35`, accent `#C3A36B`, and text `#202724`. Serve type locally and tag multilingual content with its language. Preserve English as the default and support Uzbek, Korean, Russian, and Japanese. Use the transparent PNGs at `public/logos/booknest-green.png` and `public/logos/booknest-gold.png` through BookNestLogo. Use green on light backgrounds and gold on dark backgrounds. Preserve the original proportions and derive any favicon from approved artwork.
