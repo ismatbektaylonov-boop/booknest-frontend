@@ -145,6 +145,7 @@ type Booking {
   hotelId: ID!
   hotelName: String!
   hotelTimezone: String!
+  isDemo: Boolean!
   memberId: ID!
   paymentStatus: BookingPaymentStatus!
   priceSnapshot: BookingPrice!
@@ -697,7 +698,7 @@ type ManagedHotel {
   hotelPhone: String
   hotelPolicies: HotelPolicies
   hotelSlug: String!
-  hotelStars: Int!
+  hotelStars: Int
   hotelStatus: HotelStatus!
   hotelTimezone: String
   hotelWebsite: String
@@ -742,6 +743,7 @@ type ManagedRoomType {
   createdAt: DateTime!
   hotelId: ID!
   inventory: RoomInventoryCounts!
+  isDemo: Boolean!
   roomAmenities: [ID!]!
   roomBasePrice: MinorUnitAmount!
   roomBeds: [RoomBed!]!
@@ -952,6 +954,7 @@ type Room {
   _id: ID!
   createdAt: DateTime!
   hotelId: ID!
+  isDemo: Boolean!
   roomFloor: String
   roomNumber: String!
   roomStatus: RoomStatus!
@@ -965,6 +968,7 @@ type RoomAvailability {
   checkOut: String!
   currency: String!
   estimatedTotalPrice: MinorUnitAmount
+  isDemo: Boolean!
   nightlyPrice: MinorUnitAmount
   nights: Int!
   rooms: Int!
@@ -1006,6 +1010,7 @@ type RoomType {
   _id: ID!
   createdAt: DateTime!
   hotelId: ID!
+  isDemo: Boolean!
   roomAmenities: [ID!]!
   roomBasePrice: MinorUnitAmount!
   roomBeds: [RoomBed!]!

@@ -89,9 +89,13 @@ export function validateSearch(draft: SearchDraft, now = Date.now()) {
   )
     return "destinationLimit";
   if (
-    (countrySlug && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(countrySlug)) ||
+    (countrySlug &&
+      (countrySlug.length > 180 ||
+        !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(countrySlug))) ||
     (citySlug &&
-      (!countrySlug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(citySlug))) ||
+      (!countrySlug ||
+        citySlug.length > 180 ||
+        !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(citySlug))) ||
     (categoryId && !/^[a-f\d]{24}$/i.test(categoryId))
   )
     return "invalidFilters";
@@ -141,7 +145,9 @@ export function searchInput(draft: SearchDraft): SearchHotelsInput {
     ...(citySlug ? { citySlug } : {}),
     ...(hotelName ? { hotelName: hotelName.trim() } : {}),
     ...(categoryId ? { categoryIds: [categoryId] } : {}),
-    ...(!countrySlug && !hotelName && draft.destination.trim()
+    ...(!countrySlug &&
+    draft.destination.trim() &&
+    draft.destination.trim() !== hotelName.trim()
       ? { destination: draft.destination.trim() }
       : {}),
   };
