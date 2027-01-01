@@ -16,9 +16,10 @@ Open [http://localhost:7006](http://localhost:7006). Development and production 
 
 ## Environment and backend
 
-| Variable                  | Local value                     |
-| ------------------------- | ------------------------------- |
-| `NEXT_PUBLIC_GRAPHQL_URL` | `http://localhost:7005/graphql` |
+| Variable                     | Local value                               |
+| ---------------------------- | ----------------------------------------- |
+| `NEXT_PUBLIC_GRAPHQL_URL`    | `http://localhost:7005/graphql`           |
+| `NEXT_PUBLIC_MEDIA_BASE_URL` | Optional. Defaults to the GraphQL origin. |
 
 Set this variable in `.env.local` or the deployment environment before running Next.js commands. Configuration loading requires an absolute HTTP(S) endpoint with no embedded credentials, query string, or fragment. Next.js can expose `NEXT_PUBLIC_` values to the browser and inline them at build time. Keep MongoDB credentials, JWT secrets, and other backend credentials in the backend environment or secret manager. Git tracks `.env.example` and ignores private environment files.
 
@@ -72,20 +73,31 @@ The localized layout provides the sticky header, navigation drawer, and footer. 
 
 GraphQL supplies the destination and category references and their localized labels. Featured hotels and search results use published inventory and its catalog images. Empty featured inventory has a dedicated state. The original editorial photography and its provenance are listed in the [image asset manifest](IMAGE-ASSETS.md). The collection is editorial travel inspiration. Account access is planned for a later phase, and the localized sign-in link explains current availability.
 
-## Hotel search handoff
+## Hotel search
 
-The homepage search submits to `/{locale}/search`, which runs the typed `SearchHotels` query and displays results or a localized empty or error state. The route is the handoff for the full search experience in Phase 08.5.
+The homepage submits to `/{locale}/search`. Results come from the public, request-scoped `SearchHotels` query. The compact search bar and filters edit a local draft until submitted. Committing a search, filters, sort, or page creates a browser history entry. The shared locale selector preserves the applied parameters, including repeated filter values.
 
-| Query parameter               | Meaning                                                                                          |
-| ----------------------------- | ------------------------------------------------------------------------------------------------ |
-| `destination`                 | Display or free-text destination, up to 80 characters                                            |
-| `countrySlug`, `citySlug`     | Stable catalog filters. City selections include the parent country.                              |
-| `hotelName`                   | Hotel suggestion filter. Structured destination or hotel filters take precedence over free text. |
-| `categoryId`                  | One public category identifier, sent to GraphQL as `categoryIds`.                                |
-| `checkIn`, `checkOut`         | Optional date pair in `YYYY-MM-DD`.                                                              |
-| `adults`, `children`, `rooms` | Integers. Omitted values default to 2, 0, and 1.                                                 |
+| Query parameter                                    | Meaning                                                                            |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `destination`, `countrySlug`, `citySlug`           | Free-text destination or a stable country and city selection.                      |
+| `hotelName`                                        | Hotel name. Can be combined with destination filters.                              |
+| `categoryIds`, `hotelAmenityIds`, `roomAmenityIds` | Repeat a key for each selected catalog ID. Existing `categoryId` links still work. |
+| `stars`, `featured`                                | Repeat `stars` for classes from 1 through 5. Featured accepts `true` or `false`.   |
+| `checkIn`, `checkOut`                              | Date pair in `YYYY-MM-DD`.                                                         |
+| `adults`, `children`, `rooms`                      | Default to 2, 0, and 1.                                                            |
+| `currency`, `minPrice`, `maxPrice`                 | Backend currency code and an inclusive nightly price range in integer minor units. |
+| `sort`                                             | `NEWEST`, `NAME_ASC`, `NAME_DESC`, `STARS_DESC`, `PRICE_ASC`, or `PRICE_DESC`.     |
+| `page`, `pageSize`                                 | Default to 1 and 12. Changing the search, filters, or sort returns to page 1.      |
 
-Changing the form updates the current URL draft so language switching preserves the inputs. On the results page, submit the form to refresh results for the draft. The frontend permits 1–8 rooms, up to 160 guests including up to 152 children, and at least one adult per room. It accepts stays up to the backend’s current 30-night default and defers hotel-local availability and capacity to the backend. Suggestions are debounced, canceled on a new input, and fetched using the current route locale.
+Price filters accept decimal input using the selected currency’s precision. Price ranges and price sort require a currency. The card displays the first eligible offer in backend order and shows an estimated total only when supplied for a dated search. It labels demo offers using `roomType.isDemo`. The app does not compare or convert currencies. Radius filtering and distance sort await a coordinate selection workflow. Hotel names are displayed as text until the details route exists.
+
+The backend decides publication, local dates, capacity, and availability. An empty published catalog and a filtered no-match result have distinct states. Browser integration tests use isolated, clearly named fixtures to exercise populated results without changing Atlas.
+
+### Hotel images
+
+Set `NEXT_PUBLIC_MEDIA_BASE_URL` when the backend uses a separate media origin. Use HTTPS outside loopback development. The app accepts only reviewed original HTTPS photographs and reviewed backend `/uploads/hotels/{hotel-slug}/{filename}` paths. Both absolute delivery URLs and relative backend paths are supported. The reviewed registry matches each file to its hotel and includes the source, license, and attribution. The card presents that information in a keyboard-accessible photo credit. Missing, unknown, and failed images use a neutral hotel placeholder on results.
+
+The GraphQL image contract supplies the URL, alternate text, sort order, and cover flag. It lacks attribution and licensing fields. Add provenance to the reviewed registry before displaying additional media. See [IMAGE-ASSETS.md](IMAGE-ASSETS.md#catalog-photographs) for the source manifests.
 
 ## Brand
 
@@ -137,7 +149,7 @@ Use accessible names for icon-only controls, associated labels for fields, and `
 | `npm audit`                 | Audit all dependencies                                          |
 | `npm audit --omit=dev`      | Audit production dependencies                                   |
 
-The integration test uses an installed Google Chrome and starts Next.js on port 7016. Stop any development server for this checkout first. Set `BOOKNEST_BROWSER_EXECUTABLE` to use a different Chromium executable. The fixture tests five locales, three viewport widths, locale isolation, navbar and drawer behavior, slideshow, search validation and handoff, published and empty inventory, and error recovery without contacting the backend. The separate live check expects the existing localized Japan catalog record and sends query operations only.
+The integration test uses an installed Google Chrome and starts Next.js on port 7016. Stop any development server for this checkout first. Set `BOOKNEST_BROWSER_EXECUTABLE` to use a different Chromium executable. The fixture tests five locales at 375px, 768px, and 1440px. It exercises homepage navigation, filter validation, pagination, Back and Forward, demo pricing, approved media, and error recovery. Set `BOOKNEST_SCREENSHOT_DIR` to capture populated fixture results. Optional `BOOKNEST_FIXTURE_MEDIA_ROOT` and `BOOKNEST_FIXTURE_EXTERNAL_IMAGE` supply the approved local upload tree and the exact licensed Fairmont Tokyo photo for those captures. `BOOKNEST_FIXTURE_KYOTO_IMAGE` supplies the Mercure Kyoto Station photograph. The separate live check expects the existing localized Japan catalog record and sends query operations only.
 
 ## Git workflow
 

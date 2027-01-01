@@ -19,6 +19,8 @@ import {
   type SearchDraft,
 } from "./search-params";
 
+import { searchQuery, type SearchState } from "./search-state";
+
 const dateFields = ["checkIn", "checkOut"] as const;
 const guestFields = [
   { key: "adults", min: 1, max: 160 },
@@ -29,9 +31,11 @@ const guestFields = [
 export function HotelSearch({
   initial,
   tone,
+  results,
 }: {
   initial: SearchDraft;
   tone?: "hero";
+  results?: SearchState;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -52,6 +56,7 @@ export function HotelSearch({
     setDraft(next);
     setError(null);
 
+    if (results) return;
     const url = new URL(window.location.href);
     writeSearch(next, url.searchParams);
     if (url.href !== window.location.href) {
@@ -70,7 +75,12 @@ export function HotelSearch({
             ? (item.countrySlug ?? "")
             : "",
       citySlug: item.kind === "city" && item.countrySlug ? item.slug : "",
-      hotelName: item.kind === "hotel" ? item.name : "",
+      hotelName:
+        item.kind === "hotel"
+          ? item.name
+          : draft.hotelName === draft.destination
+            ? ""
+            : draft.hotelName,
     });
   }
 
@@ -93,8 +103,11 @@ export function HotelSearch({
     }
 
     startTransition(() => {
-      if (pathname === "/search") {
-        router.refresh();
+      if (results && pathname === "/search") {
+        const query = searchQuery({ ...results, ...draft, page: "1" });
+        if (JSON.stringify(query) !== JSON.stringify(searchQuery(results))) {
+          router.push({ pathname: "/search", query });
+        }
       } else {
         router.push({
           pathname: "/search",
@@ -121,7 +134,8 @@ export function HotelSearch({
                 destination: value,
                 countrySlug: "",
                 citySlug: "",
-                hotelName: "",
+                hotelName:
+                  draft.hotelName === draft.destination ? "" : draft.hotelName,
               })
             }
             onSelect={choose}

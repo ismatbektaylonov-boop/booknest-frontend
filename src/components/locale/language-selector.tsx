@@ -50,6 +50,7 @@ export function LanguageSelector({ overlay = false }: { overlay?: boolean }) {
             <Link
               href={{ pathname, query }}
               locale={language}
+              prefetch={false}
               lang={language}
               hrefLang={language}
               aria-current={language === locale ? "true" : undefined}

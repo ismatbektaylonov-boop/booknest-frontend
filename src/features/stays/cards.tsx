@@ -14,12 +14,15 @@ import {
   type HotelStarRating,
 } from "./indicators";
 import { PriceDisplay, type Money } from "./price-display";
+import { CatalogCover } from "./catalog-cover";
+import type { ImageAttribution } from "./catalog-media";
 
 type CardImage = {
   src: StaticImageData | string;
   alt: string;
   position?: "center" | "top" | "bottom";
   remote?: boolean;
+  credit?: ImageAttribution;
 };
 
 const imagePositions = {
@@ -49,6 +52,16 @@ type HotelCardProps = {
   location?: string;
   image?: CardImage;
   href?: string;
+  category?: string;
+  amenitySummary?: ReactNode;
+  offer?: ReactNode;
+  heading?: "h2" | "h3";
+  catalogMedia?: {
+    fallback?: string;
+    creditLabel: string;
+    derivativeLabel: string;
+    eager?: boolean;
+  };
   rating?: { stars: HotelStarRating; label: string };
   price?: Money & { locale: string; unitLabel?: string };
 };
@@ -58,15 +71,43 @@ export function HotelCard({
   location,
   image,
   href,
+  category,
+  amenitySummary,
+  offer,
+  heading: Heading = "h3",
+  catalogMedia,
   rating,
   price,
 }: HotelCardProps) {
   return (
     <article className="min-w-0">
-      <Card className="h-full overflow-hidden">
-        {image && <StayImage {...image} />}
+      <Card
+        className={
+          catalogMedia?.fallback
+            ? "flex h-full flex-col overflow-hidden shadow-sm"
+            : "h-full overflow-hidden"
+        }
+      >
+        {catalogMedia ? (
+          <CatalogCover
+            key={String(image?.src ?? "")}
+            image={
+              image && typeof image.src === "string"
+                ? { ...image, src: image.src }
+                : undefined
+            }
+            {...catalogMedia}
+          />
+        ) : (
+          image && <StayImage {...image} />
+        )}
         <CardHeader>
-          <h3 className="break-words font-display text-h4 text-primary">
+          {category && (
+            <p className="wrap-break-word text-caption font-semibold tracking-wide text-muted-foreground">
+              {category}
+            </p>
+          )}
+          <Heading className="break-words font-display text-h4 text-primary">
             {href ? (
               <a href={href} className="underline-offset-4 hover:underline">
                 {name}
@@ -74,7 +115,7 @@ export function HotelCard({
             ) : (
               name
             )}
-          </h3>
+          </Heading>
           {location && (
             <p className="flex items-center gap-1.5 text-small text-muted-foreground">
               <MapPin aria-hidden="true" className="size-4 shrink-0" />{" "}
@@ -82,10 +123,22 @@ export function HotelCard({
             </p>
           )}
         </CardHeader>
-        <CardContent className="flex flex-wrap items-center justify-between gap-3">
+        <CardContent
+          className={`flex flex-wrap items-center justify-between gap-3 ${Heading === "h2" ? "py-3 sm:py-4" : ""}`}
+        >
           {rating && <HotelStars {...rating} />}
           {price && <PriceDisplay {...price} />}
         </CardContent>
+        {amenitySummary && (
+          <CardContent className="pt-0 pb-4 sm:pt-0 sm:pb-4">
+            {amenitySummary}
+          </CardContent>
+        )}
+        {offer && (
+          <CardFooter className="mt-auto border-t border-border bg-muted/40">
+            {offer}
+          </CardFooter>
+        )}
       </Card>
     </article>
   );

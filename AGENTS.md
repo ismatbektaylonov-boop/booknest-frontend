@@ -42,7 +42,7 @@ Run `npm run graphql:schema` against the development backend to refresh the sche
 
 Use the localized site layout for the shared header, navigation drawer, and footer. Preserve the homepage hero’s full-bleed viewport composition and keep slideshow playback optional and manual under reduced motion. Document editorial media and image provenance in `IMAGE-ASSETS.md`. Use only backend catalog images on published hotel cards.
 
-Maintain the `/{locale}/search` handoff and documented query parameters. Preserve draft search fields when changing locale, cancel stale autocomplete requests, and use the backend to decide availability. Handle empty featured hotel data as a normal outcome. The account link points to a localized availability notice until authentication is implemented.
+Maintain the `/{locale}/search` handoff and documented parameters. Preserve homepage draft fields and applied search parameters when switching locale. Keep filter edits local until submission, use URL history for committed results, and cancel stale autocomplete requests. Use the backend to decide availability and treat empty public results as normal. Any displayed hotel image must match the reviewed provenance registry for that hotel. Keep demo offer labels visible. The account link points to a localized availability notice until authentication is implemented.
 
 ## Brand
 

@@ -16,3 +16,10 @@ The following editorial assets were generated for BookNest with OpenAI’s built
 | `src/features/design-system/retreat.webp`       | Collection and design preview | Reused Phase 08.2 OpenAI-generated fictional limestone retreat with a teal courtyard pool, olive trees and afternoon light.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 
 Published hotel cards use only their backend catalog photographs. Both PNG logos under `public/logos` are the approved project originals.
+
+## Catalog photographs
+
+The frontend image credit registry contains the approved hotel originals and authorized WebP derivatives recorded in the backend provenance manifests. Hotel search renders a photo only when its URL or local media path matches the reviewed hotel slug. The credit panel links to the source and license and identifies resized WebP derivatives.
+
+- [Approved original hotel photographs](https://github.com/ismatbektaylonov-boop/booknest-backend/blob/da952489529705c8905014b256588852cf66da84/src/scripts/hotel-catalog/properties.json)
+- [First-party hotel media provenance](https://github.com/ismatbektaylonov-boop/booknest-backend/blob/abfad94/src/scripts/hotel-catalog/photography.json)
