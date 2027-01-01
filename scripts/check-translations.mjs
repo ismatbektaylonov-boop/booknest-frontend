@@ -58,6 +58,17 @@ for (const locale of supportedLocales) {
       language,
     ),
   );
+  const token = "BookNestDestination";
+  for (const [key, values] of [
+    ["forDestination", { destination: token }],
+    ["remove", { filter: token }],
+    ["roomFilter", { name: token }],
+    ["guestSummary", { adults: token, children: 1, rooms: 1 }],
+  ])
+    assert.ok(
+      translate("SearchResults." + key, values).includes(token),
+      locale,
+    );
   for (const count of [0, 1, 2, 5, 21]) {
     assert.ok(
       translate("Search.results", { count }).includes(
