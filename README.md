@@ -89,7 +89,7 @@ The homepage submits to `/{locale}/search`. Results come from the public, reques
 | `sort`                                             | `NEWEST`, `NAME_ASC`, `NAME_DESC`, `STARS_DESC`, `PRICE_ASC`, or `PRICE_DESC`.     |
 | `page`, `pageSize`                                 | Default to 1 and 12. Changing the search, filters, or sort returns to page 1.      |
 
-Price filters accept decimal input using the selected currency’s precision. Price ranges and price sort require a currency. The card displays the first eligible offer in backend order and shows an estimated total only when supplied for a dated search. It labels demo offers using `roomType.isDemo`. The app does not compare or convert currencies. Radius filtering and distance sort await a coordinate selection workflow. Hotel names are displayed as text until the details route exists.
+Price filters accept decimal input using the selected currency’s precision. Price ranges and price sort require a currency. The card displays the first eligible offer in backend order and shows an estimated total only when supplied for a dated search. It labels demo offers using `roomType.isDemo`. The app does not compare or convert currencies. Radius filtering and distance sort await a coordinate selection workflow. Hotel names link to localized property details with the applied stay dates, guest counts, room count, and currency.
 
 The backend decides publication, local dates, capacity, and availability. An empty published catalog and a filtered no-match result have distinct states. Browser integration tests use isolated, clearly named fixtures to exercise populated results without changing Atlas.
 
@@ -98,6 +98,16 @@ The backend decides publication, local dates, capacity, and availability. An emp
 Set `NEXT_PUBLIC_MEDIA_BASE_URL` when the backend uses a separate media origin. Use HTTPS outside loopback development. The app accepts only reviewed original HTTPS photographs and reviewed backend `/uploads/hotels/{hotel-slug}/{filename}` paths. Both absolute delivery URLs and relative backend paths are supported. The reviewed registry matches each file to its hotel and includes the source, license, and attribution. The card presents that information in a keyboard-accessible photo credit. Missing, unknown, and failed images use a neutral hotel placeholder on results.
 
 The GraphQL image contract supplies the URL, alternate text, sort order, and cover flag. It lacks attribution and licensing fields. Add provenance to the reviewed registry before displaying additional media. See [IMAGE-ASSETS.md](IMAGE-ASSETS.md#catalog-photographs) for the source manifests.
+
+## Hotel details and room selection
+
+The homepage carries its current stay draft into `/{locale}/hotels/{slug}`. Search results carry the applied stay parameters, and the locale switcher retains them. The detail route reads published hotels by slug using the request-scoped Apollo client. Missing, unpublished, and inaccessible properties return the same localized 404. A service failure provides a retry. The gallery, property fields, policies, and same-city recommendations use the public catalog, with an OpenStreetMap link when valid coordinates are available.
+
+The room catalog shows published room types and their listed rates before dates are selected. A dated stay requests `GetPropertyOffers` after validating the hotel-local calendar dates, 30-night limit, and party size. The backend decides per-room capacity and availability. The room-selection control rechecks a single room type with `CheckRoomAvailability`, cancels stale requests, and asks for acknowledgment if the offer changes. The sticky desktop panel and mobile summary use the response's integer minor-unit prices, authoritative total, dates, and room count. Demo offers carry a simulated-availability disclosure.
+
+The typed `CheckoutSelection` in `src/features/hotel-details/stay-selection.ts` is the Phase 08.8 handoff contract. It is constructed only from a matching, available recheck. The URL contains itinerary inputs. The verified offer lives in page state and must be checked again at checkout. Phase 08.6 is read-only and has no booking actions.
+
+Gallery and room images must match the reviewed media registry for the property or the exact property and room-type pair. No reviewed room images are currently registered, so room cards show the localized placeholder. See [IMAGE-ASSETS.md](IMAGE-ASSETS.md#catalog-photographs) for attribution and future media requirements.
 
 ## Brand
 
@@ -149,7 +159,7 @@ Use accessible names for icon-only controls, associated labels for fields, and `
 | `npm audit`                 | Audit all dependencies                                          |
 | `npm audit --omit=dev`      | Audit production dependencies                                   |
 
-The integration test uses an installed Google Chrome and starts Next.js on port 7016. Stop any development server for this checkout first. Set `BOOKNEST_BROWSER_EXECUTABLE` to use a different Chromium executable. The fixture tests five locales at 375px, 768px, and 1440px. It exercises homepage navigation, filter validation, pagination, Back and Forward, demo pricing, approved media, and error recovery. Set `BOOKNEST_SCREENSHOT_DIR` to capture populated fixture results. Optional `BOOKNEST_FIXTURE_MEDIA_ROOT` and `BOOKNEST_FIXTURE_EXTERNAL_IMAGE` supply the approved local upload tree and the exact licensed Fairmont Tokyo photo for those captures. `BOOKNEST_FIXTURE_KYOTO_IMAGE` supplies the Mercure Kyoto Station photograph. The separate live check expects the existing localized Japan catalog record and sends query operations only.
+The integration test uses an installed Google Chrome and starts Next.js on port 7016. Stop any development server for this checkout first. Set `BOOKNEST_BROWSER_EXECUTABLE` to use a different Chromium executable. The fixture tests five locales at 375px, 768px, and 1440px. It exercises homepage navigation, filter validation, pagination, Back and Forward, demo pricing, approved media, and error recovery. Set `BOOKNEST_SCREENSHOT_DIR` to capture populated fixture results. Optional `BOOKNEST_FIXTURE_MEDIA_ROOT` and `BOOKNEST_FIXTURE_EXTERNAL_IMAGE` supply the approved local upload tree and the exact licensed Fairmont Tokyo photo for those captures. `BOOKNEST_FIXTURE_KYOTO_IMAGE` supplies the Mercure Kyoto Station photograph. Set `BOOKNEST_DETAIL_SCREENSHOT_DIR` to capture the isolated property and room-selection views. Supply the exact approved exterior, lobby, and dining café photographs with `BOOKNEST_FIXTURE_EXTERNAL_IMAGE`, `BOOKNEST_FIXTURE_LOBBY_IMAGE`, and `BOOKNEST_FIXTURE_CAFE_IMAGE`. The separate live check expects the existing localized Japan catalog record and sends query operations only.
 
 ## Git workflow
 

@@ -19,7 +19,9 @@ Published hotel cards use only their backend catalog photographs. Both PNG logos
 
 ## Catalog photographs
 
-The frontend image credit registry contains the approved hotel originals and authorized WebP derivatives recorded in the backend provenance manifests. Hotel search renders a photo only when its URL or local media path matches the reviewed hotel slug. The credit panel links to the source and license and identifies resized WebP derivatives.
+The frontend image credit registry contains the approved hotel originals and authorized WebP derivatives recorded in the backend provenance manifests. Search cards and detail galleries render photographs only when the URL or approved local media path matches the reviewed hotel slug. The gallery presents source and license links both inline and in the viewer, and credits identify resized WebP derivatives.
+
+Room photographs additionally require an exact room-type slug match. New room photographs require an authorized original or a reviewed derivative, an attribution statement, and source and license links. The room registry currently has no reviewed entries and room cards use a neutral placeholder. The image API still needs a provenance contract with source, attribution, license identifier and URL, and derivative information before credits can be supplied directly by the backend.
 
 - [Approved original hotel photographs](https://github.com/ismatbektaylonov-boop/booknest-backend/blob/da952489529705c8905014b256588852cf66da84/src/scripts/hotel-catalog/properties.json)
 - [First-party hotel media provenance](https://github.com/ismatbektaylonov-boop/booknest-backend/blob/abfad94/src/scripts/hotel-catalog/photography.json)

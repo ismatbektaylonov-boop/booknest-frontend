@@ -7,6 +7,10 @@ import { setTimeout } from "node:timers/promises";
 import { buildSchema, graphql } from "graphql";
 import { chromium } from "playwright-core";
 import {
+  createHotelDetailsFixture,
+  exerciseHotelDetails,
+} from "./hotel-details.mjs";
+import {
   initialSearch,
   searchInput,
   validateSearch,
@@ -197,6 +201,8 @@ let failure;
 let delayedSuggestion;
 let publishFixture = false;
 let richFixture = false;
+let featureProperty = false;
+const detailFixture = createHotelDetailsFixture(localCover);
 let holdSearch;
 const media = {
   [localCover]: await readFile(
@@ -435,7 +441,18 @@ const fixture = createServer(async (request, response) => {
             : [category],
       ),
       getAmenities: pageOf(amenities),
-      getFeaturedHotels: pageOf(publishFixture ? [hotel] : []),
+      getFeaturedHotels: pageOf(
+        featureProperty
+          ? [
+              detailFixture
+                .root(catalog, locale)
+                .getHotel({ slug: "fairmont-tokyo" }),
+            ]
+          : publishFixture
+            ? [hotel]
+            : [],
+      ),
+      ...detailFixture.root(catalog, locale),
       getSearchSuggestions: {
         cities: [],
         hotels: [],
@@ -447,26 +464,27 @@ const fixture = createServer(async (request, response) => {
           },
         ],
       },
-      searchHotels: richFixture
-        ? findFixtures(input.variables.input, catalog)
-        : {
-            ...pageOf(
-              publishFixture && failure !== "empty"
-                ? [
-                    {
-                      country,
-                      city,
-                      category,
-                      hotel,
-                      amenities: [],
-                      offerCount: 0,
-                      offers: [],
-                    },
-                  ]
-                : [],
-            ),
-            dateAware: Boolean(input.variables?.input?.checkIn),
-          },
+      searchHotels: () =>
+        richFixture
+          ? findFixtures(input.variables.input, catalog)
+          : {
+              ...pageOf(
+                publishFixture && failure !== "empty"
+                  ? [
+                      {
+                        country,
+                        city,
+                        category,
+                        hotel,
+                        amenities: [],
+                        offerCount: 0,
+                        offers: [],
+                      },
+                    ]
+                  : [],
+              ),
+              dateAware: Boolean(input.variables?.input?.checkIn),
+            },
     };
     const result = await graphql({
       schema,
@@ -881,8 +899,8 @@ try {
   assert.equal(
     await searchPage
       .getByRole("link", { name: "Fixture · Mercure Kyoto Station" })
-      .count(),
-    0,
+      .getAttribute("href"),
+    "/en/hotels/mercure-kyoto-station?currency=JPY",
   );
   await searchPage
     .getByText("Hotel photo unavailable", { exact: true })
@@ -1168,6 +1186,19 @@ try {
     }
     await view.close();
   }
+  await exerciseHotelDetails({
+    browser,
+    app,
+    calls,
+    days,
+    fixture: detailFixture,
+    setFailure: (value) => {
+      failure = value;
+    },
+    setFeatured: (value) => {
+      featureProperty = value;
+    },
+  });
   richFixture = false;
   await page.goto(app + "/en/search");
   await page.getByText("No published stays found", { exact: true }).waitFor();

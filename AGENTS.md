@@ -44,6 +44,12 @@ Use the localized site layout for the shared header, navigation drawer, and foot
 
 Maintain the `/{locale}/search` handoff and documented parameters. Preserve homepage draft fields and applied search parameters when switching locale. Keep filter edits local until submission, use URL history for committed results, and cancel stale autocomplete requests. Use the backend to decide availability and treat empty public results as normal. Any displayed hotel image must match the reviewed provenance registry for that hotel. Keep demo offer labels visible. The account link points to a localized availability notice until authentication is implemented.
 
+## Hotel details and room selection
+
+Keep the localized `/{locale}/hotels/{slug}` route on the public slug contract. Carry dates, guests, rooms, and currency from hotel links and preserve the applied stay when switching language. Use a localized 404 for absent or inaccessible published records. Keep transport failures retryable.
+
+Use the published room catalog before dates are applied, the public dated offers after validation, and a fresh public availability check before displaying a selected quote. Cancel stale checks, honor the hotel-local calendar, keep prices in integer minor units, and render backend-authoritative totals and demo disclosures. Use the typed checkout selection as the future handoff. Keep fixture data in the browser test harness. Show room photographs only when the reviewed registry matches both the hotel and room-type identity.
+
 ## Brand
 
 Use Playfair Display for headings and Inter for body and UI text. The approved palette is background `#FAF9F6`, secondary `#EDE8DF`, primary `#183B35`, accent `#C3A36B`, and text `#202724`. Serve type locally and tag multilingual content with its language. Preserve English as the default and support Uzbek, Korean, Russian, and Japanese. Use the transparent PNGs at `public/logos/booknest-green.png` and `public/logos/booknest-gold.png` through BookNestLogo. Use green on light backgrounds and gold on dark backgrounds. Preserve the original proportions and derive any favicon from approved artwork.
