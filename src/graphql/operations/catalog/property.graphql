@@ -1,0 +1,32 @@
+query GetHotelDetails($slug: String!) {
+  getHotel(slug: $slug) {
+    ...CatalogHotel
+    hotelStatus
+    hotelAddress
+    hotelLocation {
+      type
+      coordinates
+    }
+    hotelAmenities
+    hotelWebsite
+    hotelCheckIn
+    hotelCheckOut
+    hotelTimezone
+    hotelPolicies {
+      cancellationPolicy
+      childPolicy
+      petPolicy
+      smokingPolicy
+      additionalInformation
+    }
+  }
+}
+
+query GetRelatedHotels($cityId: ID!, $input: HotelListInput! = {}) {
+  getHotelsByCity(cityId: $cityId, input: $input) {
+    items {
+      ...CatalogHotel
+      hotelStatus
+    }
+  }
+}

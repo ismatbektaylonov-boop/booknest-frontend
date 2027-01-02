@@ -61,7 +61,7 @@ export function writeSearch(
 const dayMilliseconds = 86_400_000;
 
 function parseDay(value: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  if (!/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(value)) return null;
   const date = new Date(value + "T00:00:00Z");
   return Number.isFinite(date.valueOf()) &&
     date.toISOString().slice(0, 10) === value
@@ -69,20 +69,29 @@ function parseDay(value: string) {
     : null;
 }
 
+function localCalendarDay(now: number, timezone?: string | null) {
+  if (!timezone) return null;
+  try {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: timezone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).formatToParts(now);
+    const part = (key: Intl.DateTimeFormatPartTypes) =>
+      parts.find(({ type }) => type === key)?.value;
+    return parseDay(`${part("year")}-${part("month")}-${part("day")}`);
+  } catch {
+    return null;
+  }
+}
+
 function parseCount(value: string) {
   return /^\d+$/.test(value) ? Number(value) : NaN;
 }
 
 export function validateSearch(draft: SearchDraft, now = Date.now()) {
-  const {
-    checkIn,
-    checkOut,
-    destination,
-    countrySlug,
-    citySlug,
-    hotelName,
-    categoryId,
-  } = draft;
+  const { destination, countrySlug, citySlug, hotelName, categoryId } = draft;
   if (
     destination.trim().length > DESTINATION_LIMIT ||
     hotelName.trim().length > DESTINATION_LIMIT
@@ -100,15 +109,30 @@ export function validateSearch(draft: SearchDraft, now = Date.now()) {
   )
     return "invalidFilters";
 
-  if (Boolean(checkIn) !== Boolean(checkOut)) return "datePair";
+  return validateStay(draft, now);
+}
+
+export function validateStay(
+  draft: Pick<
+    SearchDraft,
+    "checkIn" | "checkOut" | "adults" | "children" | "rooms"
+  >,
+  now = Date.now(),
+  timezone?: string | null,
+  datesRequired = false,
+) {
+  const { checkIn, checkOut } = draft;
+  if (Boolean(checkIn) !== Boolean(checkOut) || (datesRequired && !checkIn))
+    return "datePair";
   if (checkIn && checkOut) {
     const start = parseDay(checkIn);
     const end = parseDay(checkOut);
     if (start === null || end === null) return "invalidDates";
     // A hotel may still be on the previous calendar day relative to UTC.
     const earliestHotelDay =
+      localCalendarDay(now, timezone) ??
       Math.floor((now - dayMilliseconds / 2) / dayMilliseconds) *
-      dayMilliseconds;
+        dayMilliseconds;
     if (start < earliestHotelDay) return "pastDate";
     if (end <= start) return "dateOrder";
     if ((end - start) / dayMilliseconds > STAY_LIMIT) return "stayLimit";

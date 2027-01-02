@@ -47,3 +47,67 @@ query CheckRoomAvailability($input: CheckRoomAvailabilityInput!) {
     rooms
   }
 }
+
+fragment PropertyRoom on RoomType {
+  _id
+  roomTypeName
+  roomTypeSlug
+  roomDescription
+  roomSize
+  roomBeds {
+    bedType
+    quantity
+  }
+  roomMaxAdults
+  roomMaxChildren
+  roomMaxGuests
+  roomAmenities
+  roomImages {
+    alt
+    isCover
+    sortOrder
+    url
+  }
+  roomBasePrice
+  roomCurrency
+  roomCurrencyMinorUnits
+  roomStatus
+  isDemo
+}
+
+query GetPropertyRoomTypes(
+  $hotelSlug: String!
+  $input: RoomTypeListInput! = {}
+) {
+  getRoomTypesByHotel(hotelSlug: $hotelSlug, input: $input) {
+    items {
+      ...PropertyRoom
+    }
+    page
+    pageSize
+    total
+  }
+}
+
+query GetPropertyOffers($input: AvailableRoomTypesInput!) {
+  getAvailableRoomTypes(input: $input) {
+    items {
+      roomType {
+        ...PropertyRoom
+      }
+      roomAmenities {
+        _id
+        amenityName
+      }
+      currency
+      currencyMinorUnits
+      nightlyPrice
+      estimatedTotalPrice
+      nights
+      rooms
+    }
+    page
+    pageSize
+    total
+  }
+}
