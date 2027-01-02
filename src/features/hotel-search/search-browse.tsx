@@ -387,6 +387,7 @@ export async function SearchBrowse({
                     <CatalogHotelCard
                       key={hotel._id}
                       hotel={hotel}
+                      stay={state}
                       location={city.cityName + ", " + country.countryName}
                       searchResult={{
                         category,

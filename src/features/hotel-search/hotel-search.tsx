@@ -4,8 +4,6 @@ import { Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState, useTransition, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import {
   DestinationInput,
@@ -20,13 +18,7 @@ import {
 } from "./search-params";
 
 import { searchQuery, type SearchState } from "./search-state";
-
-const dateFields = ["checkIn", "checkOut"] as const;
-const guestFields = [
-  { key: "adults", min: 1, max: 160 },
-  { key: "children", min: 0, max: 152 },
-  { key: "rooms", min: 1, max: 8 },
-] as const;
+import { StayFields } from "./stay-fields";
 
 export function HotelSearch({
   initial,
@@ -148,52 +140,13 @@ export function HotelSearch({
             tone={tone}
           />
         </div>
-        <div className="grid min-w-0 grid-cols-2 gap-3 border-b border-border pb-1 lg:border-e lg:border-b-0 lg:pe-3 lg:pb-0">
-          {dateFields.map((key) => (
-            <div key={key} className="grid min-w-0 content-start gap-1">
-              <Label htmlFor={id + key}>{t(key)}</Label>
-              <Input
-                id={id + key}
-                name={key}
-                type="date"
-                value={draft[key]}
-                aria-invalid={dateError || undefined}
-                aria-describedby={dateError ? errorId : undefined}
-                className="block min-w-0 border-transparent bg-transparent px-0 text-small"
-                onChange={(event) =>
-                  change({ ...draft, [key]: event.target.value })
-                }
-              />
-            </div>
-          ))}
-        </div>
-        <div className="grid min-w-0 grid-cols-3 gap-2">
-          {guestFields.map(({ key, min, max }) => (
-            <div key={key} className="grid min-w-0 content-start gap-1">
-              <Label
-                htmlFor={id + key}
-                className="wrap-break-word text-caption lg:text-label"
-              >
-                {t(key)}
-              </Label>
-              <Input
-                id={id + key}
-                name={key}
-                type="number"
-                min={min}
-                max={max}
-                inputMode="numeric"
-                value={draft[key]}
-                aria-invalid={guestError || undefined}
-                aria-describedby={guestError ? errorId : undefined}
-                className="border-transparent bg-transparent px-0 text-small"
-                onChange={(event) =>
-                  change({ ...draft, [key]: event.target.value })
-                }
-              />
-            </div>
-          ))}
-        </div>
+        <StayFields
+          draft={draft}
+          onChange={(key, value) => change({ ...draft, [key]: value })}
+          dateError={!!dateError}
+          guestError={guestError}
+          errorId={errorId}
+        />
         <Button type="submit" size="lg" className="w-full rounded-sm lg:w-auto">
           {!submitting && <Search aria-hidden="true" />}
           {t("action")}

@@ -52,6 +52,7 @@ type HotelCardProps = {
   location?: string;
   image?: CardImage;
   href?: string;
+  nameLink?: ReactNode;
   category?: string;
   amenitySummary?: ReactNode;
   offer?: ReactNode;
@@ -71,6 +72,7 @@ export function HotelCard({
   location,
   image,
   href,
+  nameLink,
   category,
   amenitySummary,
   offer,
@@ -108,13 +110,14 @@ export function HotelCard({
             </p>
           )}
           <Heading className="break-words font-display text-h4 text-primary">
-            {href ? (
-              <a href={href} className="underline-offset-4 hover:underline">
-                {name}
-              </a>
-            ) : (
-              name
-            )}
+            {nameLink ??
+              (href ? (
+                <a href={href} className="underline-offset-4 hover:underline">
+                  {name}
+                </a>
+              ) : (
+                name
+              ))}
           </Heading>
           {location && (
             <p className="flex items-center gap-1.5 text-small text-muted-foreground">

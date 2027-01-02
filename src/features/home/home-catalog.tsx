@@ -311,7 +311,7 @@ export async function FeaturedHotels() {
   return (
     <ResponsiveGrid>
       {result.data.items.map((hotel) => (
-        <CatalogHotelCard key={hotel._id} hotel={hotel} />
+        <CatalogHotelCard key={hotel._id} hotel={hotel} useHomepageDraft />
       ))}
     </ResponsiveGrid>
   );

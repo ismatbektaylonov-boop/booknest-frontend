@@ -36,7 +36,7 @@ export default function config(phase: string): NextConfig {
           .map((source) => new URL(source)),
         ...(mediaOrigin
           ? Object.keys(imageCredits)
-              .filter((source) => source.startsWith("/uploads/hotels/"))
+              .filter((source) => /^\/uploads\/(hotels|rooms)\//.test(source))
               .map((source) => new URL(source, mediaOrigin))
           : []),
       ],

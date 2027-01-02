@@ -53,7 +53,8 @@ export async function getSearchReferences() {
         }))
       : [],
     cities: cities.ok
-      ? cities.data.map(({ countryId, cityName, citySlug }) => ({
+      ? cities.data.map(({ _id, countryId, cityName, citySlug }) => ({
+          id: _id,
           countryId,
           name: cityName,
           slug: citySlug,
@@ -66,7 +67,8 @@ export async function getSearchReferences() {
         }))
       : [],
     amenities: amenities.ok
-      ? amenities.data.map(({ _id, amenityName }) => ({
+      ? amenities.data.map(({ _id, amenityName, amenitySlug }) => ({
+          slug: amenitySlug,
           id: _id,
           name: amenityName,
         }))

@@ -1,3 +1,5 @@
+import { Link } from "@/i18n/navigation";
+import { HomepagePropertyLink } from "./homepage-property-link";
 import { Badge } from "@/components/ui/badge";
 import type {
   CatalogHotelFragment,
@@ -5,23 +7,19 @@ import type {
 } from "@/graphql/generated/graphql";
 import { getLocale, getTranslations } from "next-intl/server";
 import { HotelCard } from "./cards";
-import { catalogImage, catalogMediaOrigin } from "./catalog-media";
+import { catalogPhotos, catalogMediaOrigin } from "./catalog-media";
+import {
+  isPropertySlug,
+  propertyPath,
+} from "@/features/hotel-details/property-path";
+import {
+  stayQuery,
+  type StayDraft,
+} from "@/features/hotel-details/stay-selection";
 import type { HotelStarRating } from "./indicators";
 import { PriceDisplay } from "./price-display";
 
 type HotelResult = SearchHotelsQuery["searchHotels"]["items"][number];
-
-function verifiedImage(hotel: CatalogHotelFragment) {
-  const origin = catalogMediaOrigin();
-  const candidates = [...hotel.hotelImages].sort(
-    (a, b) =>
-      Number(b.isCover) - Number(a.isCover) || a.sortOrder - b.sortOrder,
-  );
-  for (const image of candidates) {
-    const media = catalogImage(image.url, image.alt, origin, hotel.hotelSlug);
-    if (media) return media;
-  }
-}
 
 function isStarRating(stars: number): stars is HotelStarRating {
   return Number.isInteger(stars) && stars >= 1 && stars <= 5;
@@ -35,9 +33,13 @@ export async function CatalogHotelCard({
   hotel,
   location,
   searchResult,
+  stay,
+  useHomepageDraft,
 }: {
   hotel: CatalogHotelFragment;
   location?: string;
+  stay?: Partial<StayDraft>;
+  useHomepageDraft?: boolean;
   searchResult?: Pick<HotelResult, "category" | "amenities" | "offers"> & {
     currency: string;
     dateAware: boolean;
@@ -69,7 +71,34 @@ export async function CatalogHotelCard({
       heading={searchResult ? "h2" : undefined}
       name={hotel.hotelName}
       location={location}
-      image={verifiedImage(hotel)}
+      image={
+        catalogPhotos(
+          hotel.hotelImages,
+          catalogMediaOrigin(),
+          hotel.hotelSlug,
+        )[0]
+      }
+      nameLink={
+        isPropertySlug(hotel.hotelSlug) ? (
+          useHomepageDraft ? (
+            <HomepagePropertyLink
+              pathname={propertyPath(hotel.hotelSlug)}
+              name={hotel.hotelName}
+            />
+          ) : (
+            <Link
+              href={{
+                pathname: propertyPath(hotel.hotelSlug),
+                query: stayQuery(stay ?? {}),
+              }}
+              prefetch={false}
+              className="underline-offset-4 hover:underline"
+            >
+              {hotel.hotelName}
+            </Link>
+          )
+        ) : undefined
+      }
       category={searchResult?.category.categoryName}
       catalogMedia={{
         fallback: searchResult ? labels("noImage") : undefined,
